@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito';
+
+/* Token tema Soft Friendly. Sumber kebenaran: docs/DESIGN.md §2. */
+@theme {
+  --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: #f3f6f0;
+  --color-surface: #fffffd;
+  --color-ink: #26362b;
+  --color-mute: #5c6b60;
+  --color-line: #dfe7d9;
+  --color-line-strong: #cbd6c3;
+  --color-primary: #46745a;
+  --color-primary-hover: #3b6249;
+  --color-on-primary: #ffffff;
+  --color-soft: #e3eddd;
+  --color-warn: #b45309;
+  --color-danger: #b42318;
+  --color-status-booked: #2563eb;
+  --color-status-done: #15803d;
+  --color-status-cancel: #5b6472;
+  --color-status-noshow: #c2410c;
+
+  --radius-card: 20px;
+  --radius-control: 16px;
+  --shadow-card: 0 6px 18px rgb(70 116 90 / 0.1);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-[15px] leading-6 text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}

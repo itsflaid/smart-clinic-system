@@ -1,0 +1,99 @@
+# TASKS.md — Papan Kanban Eksekusi
+
+> Kerjakan **berurutan**, satu task per giliran (lihat `RULES.md` §0). Centang `[x]` saat **Definition of Done (DoD)** terpenuhi. Pindahkan task yang sedang dikerjakan ke **In Progress**.
+> Backend dulu, frontend mengikuti `docs/DESIGN.md`. ★ = bagian inti 30% (prioritas tertinggi).
+
+## In Progress
+
+_(kosong)_
+
+## Done
+
+_(kosong)_
+
+---
+
+## Backlog
+
+### Fase 0 — Setup
+
+- [x] **T-001** Inisialisasi monorepo: folder `backend/`, `frontend/`, taruh semua `.md` di root, `.gitignore`.
+  - Status: struktur sudah ada di zip. Sisa: `git init` dan commit pertama (lakukan di mesin lu).
+- [ ] **T-002** Proyek Laravel 13 di `backend/` (skeleton resmi v13.11.0, API-only, Sanctum setara `install:api`, `config/clinic.php`, `config/cors.php`, `.env.example` MySQL Laragon).
+  - Status: **file sudah disiapkan**, belum dijalankan (composer tidak tersedia saat setup). Lakukan: `composer install`, salin `.env.example` → `.env`, `php artisan key:generate`, buat database `clinic` dan `clinic_testing`, `php artisan migrate`.
+  - DoD: `migrate` jalan; `GET /api/v1/ping` membalas 200 lewat vhost Apache.
+- [ ] **T-003** Pest 4 + Laravel Pint (script `composer test`, `composer lint`, `composer lint:check`).
+  - Status: terkonfigurasi (`tests/Pest.php`, `pint.json`), belum dijalankan. DoD: `composer test` hijau, `composer lint:check` bersih.
+- [ ] **T-004** Penanganan error pusat: `DomainException` (abstract) + `ApiExceptionRenderer` (format seragam sesuai `ARCHITECTURE.md` §6).
+  - Status: kode dan tes (`tests/Feature/ApiBaselineTest.php`) sudah ditulis, belum dijalankan. DoD: tes hijau; 500 tidak membocorkan detail.
+- [ ] **T-005** Lokalisasi pesan validasi Bahasa Indonesia: `php artisan lang:publish`, tambah `lang/id` (termasuk `validation.php`), set `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=en`.
+  - DoD: respons 422 berpesan Indonesia; tidak ada kunci mentah seperti `validation.required` yang bocor.
+
+### Fase 1 — Database & Model
+
+- [ ] **T-010** Enum `UserRole`, `AppointmentStatus`. (dep: T-002)
+- [ ] **T-011** Migration + model: `users` (tambah `role`), `patients`, `doctors`, `doctor_schedules`. (dep: T-010)
+  - DoD: relasi dan cast benar; FK `restrictOnDelete`.
+- [ ] **T-012** ★ Migration `appointments` dengan kolom generated `is_active` dan **dua unique index** bernama eksplisit. (dep: T-011)
+  - DoD: tes — insert duplikat `(doctor, slot)` melempar 1062; insert setelah baris di-`CANCELLED` berhasil; `is_active` tidak ada di `$fillable`.
+- [ ] **T-013** Migration + model `medical_records` (1:1 ke appointment, unique `appointment_id`). (dep: T-012)
+- [ ] **T-014** Factories dan seeder: 1 resepsionis, 5 dokter (jadwal Senin–Sabtu, ada blok istirahat), 20 pasien, akun demo terdokumentasi. (dep: T-013)
+
+### Fase 2 — Auth & Akses
+
+- [ ] **T-020** Register pasien (transaksi: user + patient + nomor RM), login, logout, `me`. (dep: T-014)
+  - DoD: tes untuk sukses, email duplikat, kredensial salah; password tidak pernah di respons.
+- [ ] **T-021** Middleware `EnsureRole`, throttle login (5/menit). (dep: T-020)
+- [ ] **T-022** Policy: `AppointmentPolicy`, `PatientPolicy`, `MedicalRecordPolicy`. (dep: T-021)
+  - DoD: tes AC-07 (pasien tidak bisa akses data pasien lain) dan AC-08.
+
+### Fase 3 — Dokter, Jadwal, Slot
+
+- [ ] **T-030** Endpoint baca dokter: list (filter spesialisasi), detail + jadwal. (dep: T-022)
+- [ ] **T-031** Resepsionis: CRUD dokter (nonaktifkan, bukan hapus) + `PUT /doctors/{id}/schedules` (validasi tidak overlap, selaras grid 30 menit). (dep: T-030)
+- [ ] **T-032** `SlotService`: `forDate()` dan `assertBookable()` sesuai `ARCHITECTURE.md` §8. (dep: T-031)
+  - DoD: unit test untuk grid, blok istirahat, zona waktu WITA↔UTC, lampau/terlalu cepat/terlalu jauh, dokter nonaktif.
+- [ ] **T-033** `GET /doctors/{id}/slots?date=` dengan `is_available`. (dep: T-032)
+
+### Fase 4 — ★ Booking Inti (The 30% Hard Problem)
+
+- [ ] **T-040** ★ Exception domain `SlotTakenException`, `PatientOverlapException`, `SlotInvalidException` + helper `DbErrors` (`isDuplicateKey`, `violates($e, $indexName)`). (dep: T-004, T-012)
+- [ ] **T-041** ★ `BookingService::book()` sesuai kerangka `ARCHITECTURE.md` §7 (insert langsung, tangkap 1062 di luar transaksi, idempotent). (dep: T-032, T-040)
+- [ ] **T-042** ★ `POST /appointments`: FormRequest, `patient_id` dari token untuk pasien, Resource, status 201/200/409/422. (dep: T-041)
+- [ ] **T-043** ★ Feature test berurutan: duplikat → 409 `SLOT_TAKEN`; cancel lalu pesan ulang → 201 (AC-03); overlap pasien → 409 `PATIENT_OVERLAP`; idempotent → 200 (AC-04); semua kasus AC-06. (dep: T-042)
+- [ ] **T-044** ★ `php artisan clinic:concurrency-test --requests=50` memakai `Http::pool`: skenario A (N pasien, 1 slot, AC-01) dan B (1 pasien, 2 dokter, AC-02); cetak ringkasan 201/409/5xx, waktu respons, dan jumlah baris aktif di DB. (dep: T-042)
+  - DoD: berjalan terhadap API yang diserve **Apache Laragon** (virtual host `.test`, root `backend/public`), bukan `artisan serve`. Keluaran memperlihatkan waktu request yang tumpang tindih (bukti paralel).
+- [ ] **T-045** ★ Jalankan T-044, simpan keluaran ke `docs/evidence/` (termasuk run **tanpa** unique index untuk kontras demo). (dep: T-044)
+  - DoD: AC-01 dan AC-02 terbukti: tepat 1 sukses, sisanya 409, nol `5xx`.
+
+### Fase 5 — Siklus Appointment
+
+- [ ] **T-050** `GET /appointments` (pasien: miliknya; resepsionis: semua + filter tanggal/dokter/status/pasien) dan `GET /appointments/{id}`. (dep: T-042)
+- [ ] **T-051** `PATCH /appointments/{id}/cancel`: update atomik bersyarat; pasien terikat cutoff 2 jam, resepsionis bebas. (dep: T-050)
+- [ ] **T-052** `PATCH .../complete` dan `.../no-show` (atomik; no-show hanya setelah `slot_start`). (dep: T-051)
+- [ ] **T-053** ★ Tes AC-05: cancel vs complete pada appointment yang sama → satu sukses, satu `409 INVALID_STATE_TRANSITION`. (dep: T-052)
+
+### Fase 6 — Pasien & Rekam Medis
+
+- [ ] **T-060** Endpoint pasien: resepsionis CRUD + cari; pasien `GET/PUT /patients/me` (route `me` sebelum `{patient}`). (dep: T-022)
+- [ ] **T-061** Rekam medis: upsert (hanya `COMPLETED`, resepsionis), baca per appointment, riwayat per pasien; pasien hanya miliknya. (dep: T-052, T-060)
+  - DoD: tes otorisasi + tes menolak appointment non-`COMPLETED`.
+
+### Fase 7 — Frontend Vue _(acuan desain: `docs/DESIGN.md`, tema Soft Friendly)_
+
+- [ ] **T-070** Init Vue 3 + Vite + TS + Tailwind + Pinia + Router + axios; token `docs/DESIGN.md` → konfigurasi Tailwind; halaman `/styleguide`.
+  - Status: setup dasar dan **token tema sudah terpasang, terverifikasi** (lint, type-check, 19 tes Vitest 5, build; Nunito ter-bundle, `@theme` aktif di `main.css`, `lucide-vue-next` terpasang). Sisa: komponen dasar `docs/DESIGN.md` §3 di `src/components/ui/` dan halaman `/styleguide`.
+  - DoD: `/styleguide` menampilkan semua token dan komponen beserta state-nya; tidak ada hex/px liar di komponen.
+  - Catatan: Node ≥ 22.22.2; install dengan `npm ci` (lockfile disertakan). `npm install` polos di npm 10.9.x bisa gagal (`Cannot read properties of null (reading 'edgesOut')`); solusinya `npm ci` atau npm ≥ 11.
+- [x] **T-071** Klien API (`src/api/client.ts`) + interceptor (401 → logout, error → `ApiError` dengan `code`) + tipe di `src/types/`. Pemulihan `SLOT_TAKEN` (refresh slot) dikerjakan di T-073 lewat `ApiError.code`.
+- [ ] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
+  - Status: store auth + route guard + tesnya sudah ada; sisa: UI login/register dan shell (mengikuti `docs/DESIGN.md`).
+- [ ] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
+- [ ] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
+- [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
+
+### Fase 8 — Pengerasan & Demo
+
+- [ ] **T-080** Rate limit booking (30/menit/user); audit checklist keamanan `RULES.md` §5; pastikan AC-08 dan AC-09.
+- [ ] **T-081** Skrip demo presentasi: (1) happy path singkat, (2) tembakan 50 request serentak ke satu slot, (3) double-click idempotent, (4) cancel vs complete, (5) kontras tanpa unique index. Fokus edge case, bukan happy path.
+- [ ] **T-082** Final check Definition of Done di `REQUIREMENTS.md` §10; `README.md` (setup Laragon, akun demo, cara menjalankan tes konkurensi) dan `AGENTS.md` dirapikan.
