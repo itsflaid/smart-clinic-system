@@ -1,0 +1,231 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
+import { nextTick } from 'vue'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
+
+import { clinicApi } from '@/api/clinic'
+import { useToastStore } from '@/stores/toast'
+import type { Appointment, Doctor, MedicalRecord, Patient } from '@/types/domain'
+import ReceptionistAppointmentsView from '../ReceptionistAppointmentsView.vue'
+import ReceptionistDoctorsView from '../ReceptionistDoctorsView.vue'
+import ReceptionistHomeView from '../ReceptionistHomeView.vue'
+import ReceptionistMedicalRecordView from '../ReceptionistMedicalRecordView.vue'
+import ReceptionistNewAppointmentView from '../ReceptionistNewAppointmentView.vue'
+import ReceptionistPatientsView from '../ReceptionistPatientsView.vue'
+
+function response<T>(data: T): never {
+  return {
+    data: { data },
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config: {},
+  } as never
+}
+
+const patient: Patient = {
+  id: 7,
+  medical_record_no: 'RM-000007',
+  full_name: 'Budi Santoso',
+  birth_date: '2000-01-01',
+  gender: 'L',
+  phone: '08123456789',
+  address: 'Jl. Sehat',
+}
+
+const doctor: Doctor = {
+  id: 3,
+  name: 'dr. Alya Pratama',
+  specialization: 'Penyakit Dalam',
+  is_active: true,
+  schedules: Array.from({ length: 7 }, (_, index) => ({
+    day_of_week: index + 1,
+    start_time: '08:00',
+    end_time: '12:00',
+  })),
+}
+
+function appointment(status: Appointment['status'] = 'BOOKED'): Appointment {
+  return {
+    id: 9,
+    doctor_id: 3,
+    patient_id: 7,
+    booked_by: 1,
+    slot_start: '2026-12-01T00:00:00.000Z',
+    slot_end: '2026-12-01T00:30:00.000Z',
+    status,
+    doctor: { id: 3, name: doctor.name, specialization: doctor.specialization },
+    patient: { id: 7, full_name: patient.full_name, medical_record_no: patient.medical_record_no },
+  }
+}
+
+const medicalRecord: MedicalRecord = {
+  id: 4,
+  appointment_id: 9,
+  patient_id: 7,
+  complaint: 'Batuk',
+  diagnosis: 'ISPA',
+  treatment: 'Istirahat',
+  notes: 'Kontrol 3 hari',
+  recorded_by: 1,
+}
+
+function makeRouter(): Router {
+  return createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/login', name: 'login', component: { template: '<div />' } },
+      { path: '/receptionist', name: 'receptionist-home', component: ReceptionistHomeView },
+      { path: '/receptionist/appointments', name: 'receptionist-appointments', component: ReceptionistAppointmentsView },
+      { path: '/receptionist/appointments/new', name: 'receptionist-new-appointment', component: ReceptionistNewAppointmentView },
+      { path: '/receptionist/appointments/:appointmentId/medical-record', name: 'receptionist-medical-record', component: ReceptionistMedicalRecordView },
+      { path: '/receptionist/patients', name: 'receptionist-patients', component: ReceptionistPatientsView },
+      { path: '/receptionist/doctors', name: 'receptionist-doctors', component: ReceptionistDoctorsView },
+    ],
+  })
+}
+
+async function mountView(component: unknown, path: string) {
+  const pinia = createPinia()
+  const router = makeRouter()
+  await router.push(path)
+  await router.isReady()
+  setActivePinia(pinia)
+
+  const wrapper = mount(component as never, {
+    global: { plugins: [pinia, router] },
+    attachTo: document.body,
+  })
+  return { wrapper, router, toast: useToastStore() }
+}
+
+/** Cari field lewat label agar tidak bergantung pada urutan input di halaman. */
+async function setByLabel(wrapper: VueWrapper, label: string, value: string): Promise<void> {
+  const labelEl = wrapper.findAll('label').find((item) => item.text().startsWith(label))
+  expect(labelEl, `label ${label} harus ada`).toBeTruthy()
+  const field = wrapper.find(`[id="${labelEl!.attributes('for')}"]`)
+  expect(field.exists(), `field ${label} harus ada`).toBe(true)
+  await field.setValue(value)
+  await nextTick()
+}
+
+describe('alur resepsionis', () => {
+  beforeEach(() => {
+    document.body.innerHTML = ''
+    localStorage.clear()
+    vi.restoreAllMocks()
+  })
+
+  it('dashboard menampilkan statistik dan jadwal per dokter', async () => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(), appointment()]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Janji hari ini')
+    expect(wrapper.text()).toContain('Budi Santoso')
+    expect(wrapper.text()).toContain('08.00 WITA')
+    wrapper.unmount()
+  })
+
+  it('menandai janji selesai dari daftar janji', async () => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment()]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    const complete = vi.spyOn(clinicApi, 'complete').mockResolvedValue(response(appointment('COMPLETED')))
+    const { wrapper, toast } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    const button = wrapper
+      .findAll('button')
+      .find((candidate) => candidate.text() === 'Tandai selesai')
+    await button!.trigger('click')
+    await flushPromises()
+
+    expect(complete).toHaveBeenCalledWith(9)
+    expect(toast.items[0]?.message).toBe('Ditandai selesai')
+    wrapper.unmount()
+  })
+
+  it('membuat janji atas nama pasien pilihan', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'slots').mockResolvedValue(response({
+      doctor_id: 3,
+      date: '2026-12-01',
+      slots: [{ start: '2026-12-02T01:00:00Z', end: '2026-12-02T01:30:00Z', is_available: true }],
+    }))
+    const book = vi.spyOn(clinicApi, 'book').mockResolvedValue(response(appointment()))
+    const { wrapper, router } = await mountView(ReceptionistNewAppointmentView, '/receptionist/appointments/new')
+    await flushPromises()
+
+    const selects = wrapper.findAll('select')
+    await selects[0]!.setValue('7')
+    await selects[1]!.setValue('3')
+    await flushPromises()
+    await wrapper.findAll('[role="radio"]')[0]!.trigger('click')
+    const confirm = wrapper
+      .findAll('button')
+      .find((button) => button.text().includes('Konfirmasi janji'))
+    await confirm!.trigger('click')
+    await flushPromises()
+
+    expect(book).toHaveBeenCalledWith(
+      expect.objectContaining({ patient_id: 7, doctor_id: 3 }),
+    )
+    expect(router.currentRoute.value.name).toBe('receptionist-appointments')
+    wrapper.unmount()
+  })
+
+  it('menyimpan perubahan data pasien', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    const update = vi.spyOn(clinicApi, 'updatePatient').mockResolvedValue(response(patient))
+    const { wrapper, toast } = await mountView(ReceptionistPatientsView, '/receptionist/patients')
+    await flushPromises()
+
+    const edit = wrapper.findAll('button').find((button) => button.text() === 'Ubah')
+    await edit!.trigger('click')
+    await nextTick()
+    await setByLabel(wrapper, 'Nama lengkap', 'Budi Update')
+    const save = wrapper.findAll('button').find((button) => button.text() === 'Simpan pasien')
+    await save!.trigger('click')
+    await flushPromises()
+
+    expect(update).toHaveBeenCalledWith(7, expect.objectContaining({ full_name: 'Budi Update' }))
+    expect(toast.items[0]?.message).toBe('Data pasien disimpan')
+    wrapper.unmount()
+  })
+
+  it('menyimpan jadwal mingguan dokter', async () => {
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    const update = vi.spyOn(clinicApi, 'updateSchedules').mockResolvedValue(response(doctor))
+    const { wrapper } = await mountView(ReceptionistDoctorsView, '/receptionist/doctors')
+    await flushPromises()
+
+    const schedule = wrapper.findAll('button').find((button) => button.text() === 'Jadwal')
+    await schedule!.trigger('click')
+    await wrapper.findAll('button').find((button) => button.text() === 'Tambah blok')!.trigger('click')
+    await wrapper.findAll('button').find((button) => button.text() === 'Simpan jadwal')!.trigger('click')
+    await flushPromises()
+
+    expect(update).toHaveBeenCalledWith(3, expect.any(Array))
+    wrapper.unmount()
+  })
+
+  it('mengisi rekam medis untuk janji selesai', async () => {
+    vi.spyOn(clinicApi, 'appointment').mockResolvedValue(response(appointment('COMPLETED')))
+    vi.spyOn(clinicApi, 'medicalRecord').mockResolvedValue(response(medicalRecord))
+    const save = vi.spyOn(clinicApi, 'saveMedicalRecord').mockResolvedValue(response(medicalRecord))
+    const { wrapper, toast } = await mountView(ReceptionistMedicalRecordView, '/receptionist/appointments/9/medical-record')
+    await flushPromises()
+
+    await setByLabel(wrapper, 'Keluhan', 'Demam')
+    await wrapper.findAll('button').find((button) => button.text() === 'Simpan rekam medis')!.trigger('click')
+    await flushPromises()
+
+    expect(save).toHaveBeenCalledWith(9, expect.objectContaining({ complaint: 'Demam', diagnosis: 'ISPA' }))
+    expect(toast.items[0]?.message).toBe('Rekam medis disimpan')
+    wrapper.unmount()
+  })
+})

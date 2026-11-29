@@ -30,7 +30,7 @@ export interface PatientPayload {
   birth_date: string
   gender: 'L' | 'P'
   phone: string
-  address?: string | null
+  address: string
 }
 
 export interface DoctorPayload {
@@ -43,7 +43,7 @@ export interface MedicalRecordPayload {
   complaint: string
   diagnosis: string
   treatment: string
-  notes?: string | null
+  notes: string
 }
 
 /** Satu tempat untuk semua endpoint klinik; komponen tidak memanggil axios mentah. */

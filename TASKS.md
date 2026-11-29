@@ -111,7 +111,9 @@ _(kosong)_
 - [x] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
   - Status: **selesai**. Beranda, daftar dokter + filter, booking (DayStrip/SlotPicker/ringkasan), janji saya (tab, batal via dialog, rekam medis), dan profil sendiri. `SLOT_TAKEN` memicu toast warning, refresh slot, hapus pilihan, dan fokus ke slot tersedia pertama; `PATIENT_OVERLAP` menautkan ke daftar janji.
   - DoD: state loading/empty/error tiap halaman, tombol dinonaktifkan saat request, batas batal H−2 jam dipatuhi di UI (BR-04). Terverifikasi: lint, type-check, build, 48 tes Vitest hijau.
-- [ ] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
+- [x] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
+  - Status: **selesai**. Dashboard + jadwal per dokter, daftar janji dengan filter dan aksi status, buat janji atas nama pasien (termasuk penanganan `SLOT_TAKEN`), CRUD pasien + riwayat, CRUD dokter + editor jadwal, form rekam medis untuk janji selesai; `PlaceholderView.vue` dihapus.
+  - DoD: payload dikirim sebagai salinan agar tidak berubah setelah reset/isi ulang form. Terverifikasi: lint, type-check, build, 54 tes Vitest hijau.")}
 - [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
 
 ### Fase 8 — Pengerasan & Demo

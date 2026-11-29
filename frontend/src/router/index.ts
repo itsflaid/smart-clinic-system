@@ -3,7 +3,6 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { resolveNavigation } from './guard'
 
-const placeholder = () => import('@/views/PlaceholderView.vue')
 const patientShell = () => import('@/components/layout/PatientShell.vue')
 const receptionistShell = () => import('@/components/layout/ReceptionistShell.vue')
 
@@ -69,26 +68,27 @@ const router = createRouter({
         {
           path: 'appointments',
           name: 'receptionist-appointments',
-          component: placeholder,
-          meta: { title: 'Janji temu' },
+          component: () => import('@/views/receptionist/ReceptionistAppointmentsView.vue'),
         },
         {
           path: 'appointments/new',
           name: 'receptionist-new-appointment',
-          component: placeholder,
-          meta: { title: 'Buat janji' },
+          component: () => import('@/views/receptionist/ReceptionistNewAppointmentView.vue'),
+        },
+        {
+          path: 'appointments/:appointmentId/medical-record',
+          name: 'receptionist-medical-record',
+          component: () => import('@/views/receptionist/ReceptionistMedicalRecordView.vue'),
         },
         {
           path: 'patients',
           name: 'receptionist-patients',
-          component: placeholder,
-          meta: { title: 'Pasien' },
+          component: () => import('@/views/receptionist/ReceptionistPatientsView.vue'),
         },
         {
           path: 'doctors',
           name: 'receptionist-doctors',
-          component: placeholder,
-          meta: { title: 'Dokter' },
+          component: () => import('@/views/receptionist/ReceptionistDoctorsView.vue'),
         },
       ],
     },
