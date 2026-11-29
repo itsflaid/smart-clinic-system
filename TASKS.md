@@ -44,11 +44,12 @@ _(kosong)_
 
 ### Fase 2 — Auth & Akses
 
-- [ ] **T-020** Register pasien (transaksi: user + patient + nomor RM), login, logout, `me`. (dep: T-014)
-  - DoD: tes untuk sukses, email duplikat, kredensial salah; password tidak pernah di respons.
-- [ ] **T-021** Middleware `EnsureRole`, throttle login (5/menit). (dep: T-020)
-- [ ] **T-022** Policy: `AppointmentPolicy`, `PatientPolicy`, `MedicalRecordPolicy`. (dep: T-021)
-  - DoD: tes AC-07 (pasien tidak bisa akses data pasien lain) dan AC-08.
+- [x] **T-020** Register pasien (transaksi: user + patient + nomor RM), login, logout, `me`. (dep: T-014)
+  - Status: **selesai**. `AuthService`, `AuthController`, FormRequest, `UserResource`/`PatientResource`; tes sukses, email duplikat, kredensial salah, logout mencabut token.
+- [x] **T-021** Middleware `EnsureRole`, throttle login (5/menit). (dep: T-020)
+  - Status: **selesai**. Alias `role` terdaftar; tes 403/401 dan 429.
+- [x] **T-022** Policy: `AppointmentPolicy`, `PatientPolicy`, `MedicalRecordPolicy`. (dep: T-021)
+  - Status: **selesai**. `PolicyTest` membuktikan pasien tidak bisa melihat appointment/rekam medis/profil pasien lain; AC-08 diuji di `RoleAccessTest`. Uji AC-07 level route menyusul di T-050/T-061.
 
 ### Fase 3 — Dokter, Jadwal, Slot
 
