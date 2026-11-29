@@ -7,6 +7,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import BaseTextarea from '@/components/ui/BaseTextarea.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import { useApiState } from '@/composables/useApiState'
@@ -128,5 +129,11 @@ onMounted(load)
 
       <BaseButton type="submit" class="mt-6" :loading="saving">Simpan perubahan</BaseButton>
     </form>
+
+    <EmptyState
+      v-else
+      title="Profil belum tersedia"
+      description="Data pasien tidak ditemukan. Coba muat ulang halaman."
+    />
   </section>
 </template>

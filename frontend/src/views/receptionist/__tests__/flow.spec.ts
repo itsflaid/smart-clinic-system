@@ -148,6 +148,37 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
+    let resolveComplete!: (value: never) => void
+    const pending = new Promise<never>((resolve) => {
+      resolveComplete = resolve
+    })
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment()]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'complete').mockReturnValue(pending)
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    const actionButtons = () =>
+      wrapper
+        .findAll('button')
+        .filter((button) =>
+          ['Tandai selesai', 'Tidak hadir', 'Batalkan'].includes(button.text()),
+        )
+
+    expect(actionButtons().every((button) => !button.attributes('disabled'))).toBe(true)
+    await actionButtons()[0]!.trigger('click')
+    await nextTick()
+
+    expect(actionButtons().length).toBeGreaterThan(0)
+    expect(actionButtons().every((button) => button.attributes('disabled') !== undefined)).toBe(true)
+
+    resolveComplete(response(appointment('COMPLETED')))
+    await flushPromises()
+    wrapper.unmount()
+  })
+
   it('membuat janji atas nama pasien pilihan', async () => {
     vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
     vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))

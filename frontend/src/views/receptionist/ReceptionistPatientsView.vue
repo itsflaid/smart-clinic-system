@@ -124,7 +124,7 @@ onMounted(load)
         <h1 class="text-2xl font-extrabold tracking-tight text-ink">Pasien</h1>
         <p class="mt-1 text-sm text-mute">Cari, daftarkan, dan lihat riwayat pasien.</p>
       </div>
-      <BaseButton @click="startCreate">Tambah pasien</BaseButton>
+      <BaseButton :disabled="saving" @click="startCreate">Tambah pasien</BaseButton>
     </div>
 
     <form
@@ -174,8 +174,8 @@ onMounted(load)
       </template>
       <template #cell-actions="{ value }">
         <div class="flex flex-wrap justify-end gap-1">
-          <BaseButton variant="ghost" size="sm" @click="startEdit(value as Patient)">Ubah</BaseButton>
-          <BaseButton variant="ghost" size="sm" @click="openHistory(value as Patient)">Riwayat</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="saving" @click="startEdit(value as Patient)">Ubah</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="saving" @click="openHistory(value as Patient)">Riwayat</BaseButton>
         </div>
       </template>
     </DataTable>

@@ -209,7 +209,12 @@ onMounted(() => {
           >
             Tidak hadir
           </BaseButton>
-          <BaseButton variant="ghost" size="sm" @click="cancelTarget = value as Appointment">
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            :disabled="busyId !== null"
+            @click="cancelTarget = value as Appointment"
+          >
             Batalkan
           </BaseButton>
           <BaseButton

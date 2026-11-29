@@ -150,7 +150,7 @@ onMounted(load)
         <h1 class="text-2xl font-extrabold tracking-tight text-ink">Dokter</h1>
         <p class="mt-1 text-sm text-mute">Kelola data dokter dan jadwal mingguan.</p>
       </div>
-      <BaseButton @click="startCreate">Tambah dokter</BaseButton>
+      <BaseButton :disabled="saving || savingSchedule" @click="startCreate">Tambah dokter</BaseButton>
     </div>
 
     <form v-if="formOpen" class="rounded-card bg-surface p-4 shadow-card" @submit.prevent="save">
@@ -184,7 +184,7 @@ onMounted(load)
         <BaseInput v-model="scheduleForm.start_time" label="Mulai" type="time" />
         <BaseInput v-model="scheduleForm.end_time" label="Selesai" type="time" />
         <div class="flex items-end">
-          <BaseButton variant="secondary" @click="addSchedule">Tambah blok</BaseButton>
+          <BaseButton variant="secondary" :disabled="savingSchedule" @click="addSchedule">Tambah blok</BaseButton>
         </div>
       </div>
 
@@ -198,7 +198,7 @@ onMounted(load)
             {{ days.find((day) => Number(day.value) === row.day_of_week)?.label }} ·
             <span class="tabular-nums">{{ row.start_time }}–{{ row.end_time }}</span>
           </span>
-          <BaseButton variant="ghost" size="sm" @click="scheduleRows.splice(index, 1)">Hapus</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="savingSchedule" @click="scheduleRows.splice(index, 1)">Hapus</BaseButton>
         </li>
       </ul>
       <p v-else class="mt-4 text-sm text-mute">Belum ada blok jadwal.</p>
@@ -223,8 +223,8 @@ onMounted(load)
       </template>
       <template #cell-actions="{ value }">
         <div class="flex flex-wrap justify-end gap-1">
-          <BaseButton variant="ghost" size="sm" @click="startEdit(value as Doctor)">Ubah</BaseButton>
-          <BaseButton variant="ghost" size="sm" @click="openSchedules(value as Doctor)">Jadwal</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="saving || savingSchedule" @click="startEdit(value as Doctor)">Ubah</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="saving || savingSchedule" @click="openSchedules(value as Doctor)">Jadwal</BaseButton>
         </div>
       </template>
     </DataTable>

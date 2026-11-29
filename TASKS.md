@@ -114,7 +114,9 @@ _(kosong)_
 - [x] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
   - Status: **selesai**. Dashboard + jadwal per dokter, daftar janji dengan filter dan aksi status, buat janji atas nama pasien (termasuk penanganan `SLOT_TAKEN`), CRUD pasien + riwayat, CRUD dokter + editor jadwal, form rekam medis untuk janji selesai; `PlaceholderView.vue` dihapus.
   - DoD: payload dikirim sebagai salinan agar tidak berubah setelah reset/isi ulang form. Terverifikasi: lint, type-check, build, 54 tes Vitest hijau.")}
-- [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
+- [x] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
+  - Status: **selesai**. Audit seluruh view: skeleton/error/empty hadir di semua halaman data (profil ditambah empty state), aksi resepsionis dinonaktifkan saat request (status janji, batal janji, CRUD pasien/dokter, editor jadwal). `BaseButton` otomatis disabled saat `loading`.
+  - DoD: ada tes yang memastikan tombol aksi disabled selama permintaan berjalan. Terverifikasi: lint, type-check, build, 55 tes Vitest hijau.")}
 
 ### Fase 8 — Pengerasan & Demo
 
