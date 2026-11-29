@@ -75,7 +75,8 @@ _(kosong)_
 - [x] **T-044** ★ `php artisan clinic:concurrency-test --requests=50` memakai `Http::pool`: skenario A (N pasien, 1 slot, AC-01) dan B (1 pasien, 2 dokter, AC-02); cetak ringkasan 201/409/5xx, waktu respons, dan jumlah baris aktif di DB. (dep: T-042)
   - Status: **selesai**. Opsi `--requests`, `--scenario`, `--url`, `--host`; smoke test 4 request memakai Apache Laragon menghasilkan 1×201 + 3×409 (A) dan 1×201 + 1×409 (B), nol 5xx, waktu antar-request tumpang tindih.
   - DoD: berjalan terhadap API yang diserve **Apache Laragon** (virtual host `.test`, root `backend/public`), bukan `artisan serve`. Keluaran memperlihatkan waktu request yang tumpang tindih (bukti paralel).
-- [ ] **T-045** ★ Jalankan T-044, simpan keluaran ke `docs/evidence/` (termasuk run **tanpa** unique index untuk kontras demo). (dep: T-044)
+- [x] **T-045** ★ Jalankan T-044, simpan keluaran ke `docs/evidence/` (termasuk run **tanpa** unique index untuk kontras demo). (dep: T-044)
+  - Status: **selesai**. `docs/evidence/concurrency-50.txt`: A = 1×201 + 49×409 `SLOT_TAKEN`, B = 1×201 + 1×409 `PATIENT_OVERLAP`, nol 5xx, 49/50 request tumpang tindih. `concurrency-no-index-contrast.txt`: A = 20×201/20 baris aktif, B = 2×201/2 baris aktif; index + FK dipulihkan di `finally` dan diverifikasi.
   - DoD: AC-01 dan AC-02 terbukti: tepat 1 sukses, sisanya 409, nol `5xx`.
 
 ### Fase 5 — Siklus Appointment

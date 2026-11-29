@@ -13,6 +13,7 @@ use Illuminate\Console\Command;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -25,11 +26,32 @@ class ConcurrencyTestCommand extends Command
                             {--requests=50 : Jumlah request pada skenario A}
                             {--scenario=both : Pilih a, b, atau both}
                             {--url=http://127.0.0.1/api/v1 : Base URL API (tanpa trailing slash)}
-                            {--host= : Host header untuk vhost Apache, default host dari APP_URL}';
+                            {--host= : Host header untuk vhost Apache, default host dari APP_URL}
+                            {--contrast : Demo kontras: lepas unique index sebentar, lalu pulihkan}';
 
     protected $description = 'Menembakkan booking serentak untuk membuktikan unique index database';
 
     private const SLOT_HOUR = 9;
+
+    /** @var array<string, list<string>> */
+    private const UNIQUE_INDEXES = [
+        'appointments_doctor_slot_active_unique' => ['doctor_id', 'slot_start', 'is_active'],
+        'appointments_patient_slot_active_unique' => ['patient_id', 'slot_start', 'is_active'],
+    ];
+
+    /**
+     * MySQL 5.7 menolak DROP INDEX yang dipakai FK. Dua FK ini dilepas
+     * sementara bersama index unik, lalu dipulihkan di finally.
+     *
+     * @var array<string, array{column: string, table: string}>
+     */
+    private const FOREIGN_KEYS = [
+        'appointments_doctor_id_foreign' => ['column' => 'doctor_id', 'table' => 'doctors'],
+        'appointments_patient_id_foreign' => ['column' => 'patient_id', 'table' => 'patients'],
+    ];
+
+    /** @var list<int> dokter buatan command ini, dipakai untuk cleanup kontras */
+    private array $demoDoctorIds = [];
 
     public function handle(): int
     {
@@ -47,15 +69,122 @@ class ConcurrencyTestCommand extends Command
         $this->info('API: '.$baseUrl.' (Host: '.$host.')');
         $this->comment('Pastikan API di-serve via Apache Laragon, BUKAN php artisan serve.');
 
-        if ($scenario === 'a' || $scenario === 'both') {
-            $this->runSlotRace($requests, $baseUrl, $host);
+        $run = function () use ($scenario, $requests, $baseUrl, $host): void {
+            if ($scenario === 'a' || $scenario === 'both') {
+                $this->runSlotRace($requests, $baseUrl, $host);
+            }
+
+            if ($scenario === 'b' || $scenario === 'both') {
+                $this->runPatientRace($baseUrl, $host);
+            }
+        };
+
+        if (! $this->option('contrast')) {
+            $run();
+
+            return self::SUCCESS;
         }
 
-        if ($scenario === 'b' || $scenario === 'both') {
-            $this->runPatientRace($baseUrl, $host);
+        $this->warn('KONTRAS: dua unique index appointments dilepas selama run ini.');
+        $dropped = [];
+        $foreignKeys = [];
+
+        try {
+            $this->dropForeignKeys($foreignKeys);
+            $this->dropUniqueIndexes($dropped);
+            $run();
+        } finally {
+            // Bersihkan duplikat dulu: ADD UNIQUE INDEX akan gagal bila ada
+            // baris bentrok. Index dan FK harus kembali sebelum command selesai.
+            $this->cleanupDemoAppointments();
+            $this->restoreUniqueIndexes($dropped);
+            $this->restoreForeignKeys($foreignKeys);
         }
 
         return self::SUCCESS;
+    }
+
+    /**
+     * @param  array<string, array{column: string, table: string}>  $dropped
+     */
+    private function dropForeignKeys(array &$dropped): void
+    {
+        foreach (self::FOREIGN_KEYS as $name => $definition) {
+            $exists = DB::select(
+                'SELECT CONSTRAINT_NAME FROM information_schema.TABLE_CONSTRAINTS
+                 WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND CONSTRAINT_NAME = ?',
+                ['appointments', $name],
+            );
+
+            if ($exists === []) {
+                continue;
+            }
+
+            DB::statement('ALTER TABLE appointments DROP FOREIGN KEY `'.$name.'`');
+            $dropped[$name] = $definition;
+            $this->comment("FK {$name} dilepas sementara.");
+        }
+    }
+
+    /**
+     * @param  array<string, array{column: string, table: string}>  $restored
+     */
+    private function restoreForeignKeys(array $restored): void
+    {
+        foreach ($restored as $name => $definition) {
+            DB::statement(
+                'ALTER TABLE appointments ADD CONSTRAINT `'.$name.'` FOREIGN KEY (`'.$definition['column'].'`)'
+                .' REFERENCES `'.$definition['table'].'` (`id`)',
+            );
+            $this->info("FK {$name} dipulihkan.");
+        }
+    }
+
+    /** @param list<string> $dropped diisi setelah tiap DROP berhasil */
+    private function dropUniqueIndexes(array &$dropped): void
+    {
+        $rows = DB::select(
+            "SELECT DISTINCT INDEX_NAME FROM information_schema.STATISTICS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'appointments'
+               AND NON_UNIQUE = 0 AND INDEX_NAME IN (?, ?)",
+            array_keys(self::UNIQUE_INDEXES),
+        );
+
+        foreach ($rows as $row) {
+            $name = (string) $row->INDEX_NAME;
+
+            if (! array_key_exists($name, self::UNIQUE_INDEXES)) {
+                continue;
+            }
+
+            DB::statement('ALTER TABLE appointments DROP INDEX `'.$name.'`');
+            $dropped[] = $name;
+            $this->comment("Index {$name} dilepas sementara.");
+        }
+    }
+
+    /** @param list<string> $names */
+    private function restoreUniqueIndexes(array $names): void
+    {
+        foreach ($names as $name) {
+            $columns = implode(', ', array_map(
+                static fn (string $column): string => '`'.$column.'`',
+                self::UNIQUE_INDEXES[$name],
+            ));
+
+            DB::statement('ALTER TABLE appointments ADD UNIQUE INDEX `'.$name.'` ('.$columns.')');
+            $this->info("Index {$name} dipulihkan.");
+        }
+    }
+
+    private function cleanupDemoAppointments(): void
+    {
+        if ($this->demoDoctorIds === []) {
+            return;
+        }
+
+        Appointment::whereIn('doctor_id', $this->demoDoctorIds)->delete();
+        $this->comment('Appointment duplikat dari run kontras dibersihkan.');
     }
 
     /** AC-01: N pasien berbeda, satu dokter, satu slot. */
@@ -75,6 +204,14 @@ class ConcurrencyTestCommand extends Command
 
         [$responses, $timings] = $this->fire($jobs, $slot, $baseUrl, $host);
         $this->summarize($responses, $timings, $doctor, $slot);
+
+        if ($this->option('contrast')) {
+            $duplicates = Appointment::active()
+                ->where('doctor_id', $doctor->id)
+                ->where('slot_start', $slot->format('Y-m-d H:i:s'))
+                ->count();
+            $this->warn("TANPA unique index: {$duplicates} baris aktif pada satu slot (dengan index: 1).");
+        }
     }
 
     /** AC-02: satu pasien, dua dokter, jam yang sama. */
@@ -104,6 +241,10 @@ class ConcurrencyTestCommand extends Command
             ->count();
 
         $this->line("Baris aktif (kedua dokter): <info>{$active}</info>");
+
+        if ($this->option('contrast')) {
+            $this->warn("TANPA unique index pasien: {$active} baris aktif untuk 1 pasien pada jam yang sama (dengan index: 1).");
+        }
     }
 
     /**
@@ -245,6 +386,8 @@ class ConcurrencyTestCommand extends Command
                 'end_time' => '10:00:00',
             ]);
         }
+
+        $this->demoDoctorIds[] = $doctor->id;
 
         return $doctor;
     }
