@@ -19,15 +19,15 @@ _(kosong)_
 
 - [x] **T-001** Inisialisasi monorepo: folder `backend/`, `frontend/`, taruh semua `.md` di root, `.gitignore`.
   - Status: struktur sudah ada di zip. Sisa: `git init` dan commit pertama (lakukan di mesin lu).
-- [ ] **T-002** Proyek Laravel 13 di `backend/` (skeleton resmi v13.11.0, API-only, Sanctum setara `install:api`, `config/clinic.php`, `config/cors.php`, `.env.example` MySQL Laragon).
-  - Status: **file sudah disiapkan**, belum dijalankan (composer tidak tersedia saat setup). Lakukan: `composer install`, salin `.env.example` → `.env`, `php artisan key:generate`, buat database `clinic` dan `clinic_testing`, `php artisan migrate`.
-  - DoD: `migrate` jalan; `GET /api/v1/ping` membalas 200 lewat vhost Apache.
-- [ ] **T-003** Pest 4 + Laravel Pint (script `composer test`, `composer lint`, `composer lint:check`).
-  - Status: terkonfigurasi (`tests/Pest.php`, `pint.json`), belum dijalankan. DoD: `composer test` hijau, `composer lint:check` bersih.
-- [ ] **T-004** Penanganan error pusat: `DomainException` (abstract) + `ApiExceptionRenderer` (format seragam sesuai `ARCHITECTURE.md` §6).
-  - Status: kode dan tes (`tests/Feature/ApiBaselineTest.php`) sudah ditulis, belum dijalankan. DoD: tes hijau; 500 tidak membocorkan detail.
-- [ ] **T-005** Lokalisasi pesan validasi Bahasa Indonesia: `php artisan lang:publish`, tambah `lang/id` (termasuk `validation.php`), set `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=en`.
-  - DoD: respons 422 berpesan Indonesia; tidak ada kunci mentah seperti `validation.required` yang bocor.
+- [x] **T-002** Proyek Laravel 13 di `backend/` (skeleton resmi v13.11.0, API-only, Sanctum setara `install:api`, `config/clinic.php`, `config/cors.php`, `.env.example` MySQL Laragon).
+  - Status: **selesai**. Dependensi terpasang, database `clinic` + `clinic_testing` dibuat, migration jalan, vhost Apache `clinic-api.test` aktif, `GET /api/v1/ping` → 200.
+  - Catatan lingkungan: Laragon hanya menyediakan MySQL 5.7.33 (bukan 8). Skema tetap kompatibel (generated column + unique index InnoDB).
+- [x] **T-003** Pest 4 + Laravel Pint (script `composer test`, `composer lint`, `composer lint:check`).
+  - Status: **selesai**. `composer test` hijau, `composer lint:check` bersih.
+- [x] **T-004** Penanganan error pusat: `DomainException` (abstract) + `ApiExceptionRenderer` (format seragam sesuai `ARCHITECTURE.md` §6).
+  - Status: **selesai**. Tes baseline hijau; 500 tidak membocorkan detail.
+- [x] **T-005** Lokalisasi pesan validasi Bahasa Indonesia: `php artisan lang:publish`, tambah `lang/id` (termasuk `validation.php`), set `APP_LOCALE=id` dan `APP_FALLBACK_LOCALE=en`.
+  - Status: **selesai**. `tests/Feature/LocalizationTest.php` membuktikan pesan 422 berbahasa Indonesia tanpa kunci mentah.
 
 ### Fase 1 — Database & Model
 
