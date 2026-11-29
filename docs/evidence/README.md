@@ -15,6 +15,16 @@ dijaga oleh **unique index database**, bukan pengecekan aplikasi.
 
 ## Perintah
 
+Skrip demo lengkap (happy path, double-click, cancel vs complete, lalu
+konkurensi) tersedia di `docs/evidence/demo.ps1`. Jalankan dari root repo:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File docs\evidence\demo.ps1
+powershell -ExecutionPolicy Bypass -File docs\evidence\demo.ps1 -IncludeContrast
+```
+
+Untuk hanya menjalankan bukti konkurensinya:
+
 ```bash
 cd backend
 php artisan clinic:concurrency-test --requests=50 --scenario=both

@@ -44,4 +44,4 @@ npm run type-check && npm run lint && npm run build
 
 ## Selesai berarti
 
-Task di `TASKS.md` dicentang hanya jika DoD terpenuhi: tes hijau, linter bersih, dan (untuk perilaku baru) ada tes. Commit memakai Conventional Commits dan menyebut ID task.
+Task di `TASKS.md` dicentang hanya jika DoD terpenuhi: tes hijau, linter bersih, dan (untuk perilaku baru) ada tes. Commit memakai Conventional Commits dan menyebut ID task. Gunakan identitas git lokal repo (`git config user.name` / `user.email`), jangan override identitas lewat `-c user.name=...`.

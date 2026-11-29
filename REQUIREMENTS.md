@@ -117,7 +117,7 @@ AC-01 s.d. AC-05 harus terbukti lewat tes otomatis dan skrip demo konkurensi (li
 
 ## 10. Definition of Done (UAS)
 
-- [ ] Repo bersih, terdokumentasi, klien (Vue) dan REST API (Laravel) terpisah.
-- [ ] `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, `TASKS.md` (+ `AGENTS.md`; dokumen pendukung di `docs/`) ada di root repo.
-- [ ] AC-01 s.d. AC-09 lolos, dengan bukti output tes konkurensi.
-- [ ] Presentasi mendemonstrasikan **edge case dan beban ekstrem**, bukan happy path.
+- [x] Repo bersih, terdokumentasi, klien (Vue) dan REST API (Laravel) terpisah.
+- [x] `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, `TASKS.md` (+ `AGENTS.md`; dokumen pendukung di `docs/`) ada di root repo.
+- [x] AC-01 s.d. AC-09 lolos, dengan bukti output tes konkurensi.
+- [x] Presentasi mendemonstrasikan **edge case dan beban ekstrem**, bukan happy path.
