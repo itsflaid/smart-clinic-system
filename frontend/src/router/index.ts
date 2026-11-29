@@ -32,6 +32,7 @@ const router = createRouter({
       component: () => import('@/views/receptionist/ReceptionistHomeView.vue'),
       meta: { roles: ['receptionist'] },
     },
+    { path: '/styleguide', name: 'styleguide', component: () => import('@/views/StyleguideView.vue') },
     { path: '/forbidden', name: 'forbidden', component: () => import('@/views/ForbiddenView.vue') },
     {
       path: '/:pathMatch(.*)*',

@@ -100,9 +100,9 @@ _(kosong)_
 
 ### Fase 7 — Frontend Vue _(acuan desain: `docs/DESIGN.md`, tema Soft Friendly)_
 
-- [ ] **T-070** Init Vue 3 + Vite + TS + Tailwind + Pinia + Router + axios; token `docs/DESIGN.md` → konfigurasi Tailwind; halaman `/styleguide`.
-  - Status: setup dasar dan **token tema sudah terpasang, terverifikasi** (lint, type-check, 19 tes Vitest 5, build; Nunito ter-bundle, `@theme` aktif di `main.css`, `lucide-vue-next` terpasang). Sisa: komponen dasar `docs/DESIGN.md` §3 di `src/components/ui/` dan halaman `/styleguide`.
-  - DoD: `/styleguide` menampilkan semua token dan komponen beserta state-nya; tidak ada hex/px liar di komponen.
+- [x] **T-070** Init Vue 3 + Vite + TS + Tailwind + Pinia + Router + axios; token `docs/DESIGN.md` → konfigurasi Tailwind; halaman `/styleguide`.
+  - Status: **selesai**. Setup dasar dan token sudah terpasang; komponen dasar (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `StatusBadge`, `SkeletonBlock`, `EmptyState`, `ErrorState`, `ConfirmDialog`, `ToastHost`, `DataTable`) plus komponen domain (`DoctorCard`, `DayStrip`, `SlotPicker`, `AppointmentCard`) dibuat memakai token, tanpa hex/px liar dan tanpa pustaka UI baru. `docs/DESIGN.md` kini menjadi penunjuk ke `DESIGN.md` di root (satu sumber kebenaran).
+  - DoD: `/styleguide` menampilkan semua token dan komponen beserta state-nya; tidak ada hex/px liar di komponen. Terverifikasi: lint, type-check, build, 31 tes Vitest hijau.
   - Catatan: Node ≥ 22.22.2; install dengan `npm ci` (lockfile disertakan). `npm install` polos di npm 10.9.x bisa gagal (`Cannot read properties of null (reading 'edgesOut')`); solusinya `npm ci` atau npm ≥ 11.
 - [x] **T-071** Klien API (`src/api/client.ts`) + interceptor (401 → logout, error → `ApiError` dengan `code`) + tipe di `src/types/`. Pemulihan `SLOT_TAKEN` (refresh slot) dikerjakan di T-073 lewat `ApiError.code`.
 - [ ] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
