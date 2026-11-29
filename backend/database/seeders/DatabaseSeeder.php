@@ -4,24 +4,23 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Patient;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Data demo yang terdokumentasi di README.md:
+     * - resepsionis@clinic.test / password
+     * - pasien01@clinic.test .. pasien20@clinic.test / password
+     *
+     * Seeder dibuat idempoten agar aman dijalankan berulang saat demo.
+     * Jangan memakai WithoutModelEvents: hook Patient mengisi nomor RM.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $this->call(ReceptionistSeeder::class);
+        $this->call(DoctorSeeder::class);
+        $this->call(PatientSeeder::class);
     }
 }

@@ -31,13 +31,16 @@ _(kosong)_
 
 ### Fase 1 — Database & Model
 
-- [ ] **T-010** Enum `UserRole`, `AppointmentStatus`. (dep: T-002)
-- [ ] **T-011** Migration + model: `users` (tambah `role`), `patients`, `doctors`, `doctor_schedules`. (dep: T-010)
-  - DoD: relasi dan cast benar; FK `restrictOnDelete`.
-- [ ] **T-012** ★ Migration `appointments` dengan kolom generated `is_active` dan **dua unique index** bernama eksplisit. (dep: T-011)
-  - DoD: tes — insert duplikat `(doctor, slot)` melempar 1062; insert setelah baris di-`CANCELLED` berhasil; `is_active` tidak ada di `$fillable`.
-- [ ] **T-013** Migration + model `medical_records` (1:1 ke appointment, unique `appointment_id`). (dep: T-012)
-- [ ] **T-014** Factories dan seeder: 1 resepsionis, 5 dokter (jadwal Senin–Sabtu, ada blok istirahat), 20 pasien, akun demo terdokumentasi. (dep: T-013)
+- [x] **T-010** Enum `UserRole`, `AppointmentStatus`. (dep: T-002)
+  - Status: **selesai**. `tests/Unit/EnumsTest.php`.
+- [x] **T-011** Migration + model: `users` (tambah `role`), `patients`, `doctors`, `doctor_schedules`. (dep: T-010)
+  - Status: **selesai**. FK `restrictOnDelete`, cast enum/boolean/date, relasi eksplisit; nomor RM diisi hook model.
+- [x] **T-012** ★ Migration `appointments` dengan kolom generated `is_active` dan **dua unique index** bernama eksplisit. (dep: T-011)
+  - Status: **selesai**. `tests/Feature/AppointmentIntegrityTest.php` membuktikan 1062 untuk duplikat dokter+slot dan pasien+slot, slot batal bisa dipesan ulang, `is_active` tidak fillable.
+- [x] **T-013** Migration + model `medical_records` (1:1 ke appointment, unique `appointment_id`). (dep: T-012)
+  - Status: **selesai**. Relasi 1:1 diuji di `SchemaTest`.
+- [x] **T-014** Factories dan seeder: 1 resepsionis, 5 dokter (jadwal Senin–Sabtu, ada blok istirahat), 20 pasien, akun demo terdokumentasi. (dep: T-013)
+  - Status: **selesai**. `DatabaseSeeder` idempoten; akun demo: `resepsionis@clinic.test` dan `pasien01..20@clinic.test` (password `password`).
 
 ### Fase 2 — Auth & Akses
 
