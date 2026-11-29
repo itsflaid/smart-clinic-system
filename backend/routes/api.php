@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DoctorController;
 use App\Http\Controllers\Api\V1\PingController;
@@ -27,6 +28,8 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware('auth:sanctum')->group(function (): void {
+        Route::post('appointments', [AppointmentController::class, 'store'])->name('api.v1.appointments.store');
+
         Route::get('doctors', [DoctorController::class, 'index'])->name('api.v1.doctors.index');
         Route::get('doctors/{doctor}/slots', [DoctorController::class, 'slots'])->name('api.v1.doctors.slots');
         Route::get('doctors/{doctor}', [DoctorController::class, 'show'])->name('api.v1.doctors.show');

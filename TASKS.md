@@ -64,11 +64,16 @@ _(kosong)_
 
 ### Fase 4 — ★ Booking Inti (The 30% Hard Problem)
 
-- [ ] **T-040** ★ Exception domain `SlotTakenException`, `PatientOverlapException`, `SlotInvalidException` + helper `DbErrors` (`isDuplicateKey`, `violates($e, $indexName)`). (dep: T-004, T-012)
-- [ ] **T-041** ★ `BookingService::book()` sesuai kerangka `ARCHITECTURE.md` §7 (insert langsung, tangkap 1062 di luar transaksi, idempotent). (dep: T-032, T-040)
-- [ ] **T-042** ★ `POST /appointments`: FormRequest, `patient_id` dari token untuk pasien, Resource, status 201/200/409/422. (dep: T-041)
-- [ ] **T-043** ★ Feature test berurutan: duplikat → 409 `SLOT_TAKEN`; cancel lalu pesan ulang → 201 (AC-03); overlap pasien → 409 `PATIENT_OVERLAP`; idempotent → 200 (AC-04); semua kasus AC-06. (dep: T-042)
-- [ ] **T-044** ★ `php artisan clinic:concurrency-test --requests=50` memakai `Http::pool`: skenario A (N pasien, 1 slot, AC-01) dan B (1 pasien, 2 dokter, AC-02); cetak ringkasan 201/409/5xx, waktu respons, dan jumlah baris aktif di DB. (dep: T-042)
+- [x] **T-040** ★ Exception domain `SlotTakenException` (409), `PatientOverlapException` (409), `SlotInvalidException` + helper `DbErrors` (`isDuplicateKey`, `violates($e, $indexName)`). (dep: T-004, T-012)
+  - Status: **selesai**. Deteksi duplikat memakai `errorInfo[1] === 1062`, bukan teks pesan mentah; `violates` mencocokkan nama index.
+- [x] **T-041** ★ `BookingService::book()` sesuai kerangka `ARCHITECTURE.md` §7 (insert langsung, tangkap 1062 di luar transaksi, idempotent). (dep: T-032, T-040)
+  - Status: **selesai**. `bookFor()` menurunkan `patient_id` dari token; transaksi hanya satu INSERT dengan retry deadlock; lookup idempotent setelah commit.
+- [x] **T-042** ★ `POST /appointments`: FormRequest, `patient_id` dari token untuk pasien, Resource, status 201/200/409/422. (dep: T-041)
+  - Status: **selesai**. `patient_id` body diabaikan untuk pasien, wajib untuk resepsionis; `AppointmentResource` dipakai untuk kedua status.
+- [x] **T-043** ★ Feature test berurutan: duplikat → 409 `SLOT_TAKEN`; cancel lalu pesan ulang → 201 (AC-03); overlap pasien → 409 `PATIENT_OVERLAP`; idempotent → 200 (AC-04); semua kasus AC-06. (dep: T-042)
+  - Status: **selesai**. `tests/Feature/BookingFlowTest.php`: 8 tes / 40 assertion hijau.
+- [x] **T-044** ★ `php artisan clinic:concurrency-test --requests=50` memakai `Http::pool`: skenario A (N pasien, 1 slot, AC-01) dan B (1 pasien, 2 dokter, AC-02); cetak ringkasan 201/409/5xx, waktu respons, dan jumlah baris aktif di DB. (dep: T-042)
+  - Status: **selesai**. Opsi `--requests`, `--scenario`, `--url`, `--host`; smoke test 4 request memakai Apache Laragon menghasilkan 1×201 + 3×409 (A) dan 1×201 + 1×409 (B), nol 5xx, waktu antar-request tumpang tindih.
   - DoD: berjalan terhadap API yang diserve **Apache Laragon** (virtual host `.test`, root `backend/public`), bukan `artisan serve`. Keluaran memperlihatkan waktu request yang tumpang tindih (bukti paralel).
 - [ ] **T-045** ★ Jalankan T-044, simpan keluaran ke `docs/evidence/` (termasuk run **tanpa** unique index untuk kontras demo). (dep: T-044)
   - DoD: AC-01 dan AC-02 terbukti: tepat 1 sukses, sisanya 409, nol `5xx`.
