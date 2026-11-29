@@ -29,6 +29,10 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('auth:sanctum')->group(function (): void {
         Route::post('appointments', [AppointmentController::class, 'store'])->name('api.v1.appointments.store');
+        Route::get('appointments', [AppointmentController::class, 'index'])->name('api.v1.appointments.index');
+        Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('api.v1.appointments.show');
+        Route::patch('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
+            ->name('api.v1.appointments.cancel');
 
         Route::get('doctors', [DoctorController::class, 'index'])->name('api.v1.doctors.index');
         Route::get('doctors/{doctor}/slots', [DoctorController::class, 'slots'])->name('api.v1.doctors.slots');
@@ -39,6 +43,11 @@ Route::prefix('v1')->group(function (): void {
             Route::put('doctors/{doctor}', [DoctorController::class, 'update'])->name('api.v1.doctors.update');
             Route::put('doctors/{doctor}/schedules', [DoctorController::class, 'updateSchedules'])
                 ->name('api.v1.doctors.schedules.update');
+
+            Route::patch('appointments/{appointment}/complete', [AppointmentController::class, 'complete'])
+                ->name('api.v1.appointments.complete');
+            Route::patch('appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])
+                ->name('api.v1.appointments.no-show');
         });
     });
 });

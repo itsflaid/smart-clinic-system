@@ -26,7 +26,18 @@ class AppointmentResource extends JsonResource
             'status' => $this->status,
             'reason' => $this->reason,
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
+            'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
+            'doctor' => $this->whenLoaded('doctor', fn () => [
+                'id' => $this->doctor->id,
+                'name' => $this->doctor->name,
+                'specialization' => $this->doctor->specialization,
+            ]),
+            'patient' => $this->whenLoaded('patient', fn () => [
+                'id' => $this->patient->id,
+                'full_name' => $this->patient->full_name,
+                'medical_record_no' => $this->patient->medical_record_no,
+            ]),
         ];
     }
 }

@@ -81,10 +81,14 @@ _(kosong)_
 
 ### Fase 5 — Siklus Appointment
 
-- [ ] **T-050** `GET /appointments` (pasien: miliknya; resepsionis: semua + filter tanggal/dokter/status/pasien) dan `GET /appointments/{id}`. (dep: T-042)
-- [ ] **T-051** `PATCH /appointments/{id}/cancel`: update atomik bersyarat; pasien terikat cutoff 2 jam, resepsionis bebas. (dep: T-050)
-- [ ] **T-052** `PATCH .../complete` dan `.../no-show` (atomik; no-show hanya setelah `slot_start`). (dep: T-051)
-- [ ] **T-053** ★ Tes AC-05: cancel vs complete pada appointment yang sama → satu sukses, satu `409 INVALID_STATE_TRANSITION`. (dep: T-052)
+- [x] **T-050** `GET /appointments` (pasien: miliknya; resepsionis: semua + filter tanggal/dokter/status/pasien) dan `GET /appointments/{id}`. (dep: T-042)
+  - Status: **selesai**. `AppointmentService::list/find` memakai policy; filter divalidasi (`status` memakai enum). Resource menyertakan doctor/patient bila dimuat.
+- [x] **T-051** `PATCH /appointments/{id}/cancel`: update atomik bersyarat; pasien terikat cutoff 2 jam, resepsionis bebas. (dep: T-050)
+  - Status: **selesai**. `CANCEL_WINDOW_PASSED` (422) untuk pasien; resepsionis bebas; slot terbebas lewat generated `is_active`.
+- [x] **T-052** `PATCH .../complete` dan `.../no-show` (atomik; no-show hanya setelah `slot_start`). (dep: T-051)
+  - Status: **selesai**. No-show sebelum `slot_start` → 422 `VALIDATION_ERROR` pada field `slot_start`; route juga dibatasi `role:receptionist`.
+- [x] **T-053** ★ Tes AC-05: cancel vs complete pada appointment yang sama → satu sukses, satu `409 INVALID_STATE_TRANSITION`. (dep: T-052)
+  - Status: **selesai**. Diuji dua arah (cancel→complete dan complete→cancel) plus status akhir tidak bisa diubah; `AppointmentLifecycleTest` 10 tes hijau.
 
 ### Fase 6 — Pasien & Rekam Medis
 
