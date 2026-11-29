@@ -4,7 +4,7 @@
 
 ## 0. Alur Kerja
 
-1. Baca `AGENTS.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, lalu `TASKS.md` (untuk UI juga `docs/DESIGN.md`).
+1. Baca `AGENTS.md`, `REQUIREMENTS.md`, `ARCHITECTURE.md`, `RULES.md`, lalu `TASKS.md` (untuk UI juga `DESIGN.md`).
 2. Kerjakan **satu task** (ID `T-xxx`) per giliran. Jangan loncat atau menggabung banyak task.
 3. Jika spesifikasi ambigu atau bertentangan, **berhenti dan tanya**; jangan mengarang.
 4. Setelah selesai: jalankan `pint` dan tes, centang task di `TASKS.md`, lalu commit.
@@ -91,7 +91,7 @@
 - Tipe TypeScript untuk setiap respons API di `src/types/`. **MUST NOT** memakai `any` tanpa alasan.
 - Setiap halaman data punya state **loading, empty, error**.
 - Tombol aksi yang memanggil API **MUST** dinonaktifkan selama request berjalan (cegah double-submit); ini UX, bukan pengganti proteksi backend.
-- Token visual dan komponen mengikuti `docs/DESIGN.md`. **MUST NOT** memakai hex/px liar di luar token.
+- Token visual dan komponen mengikuti `DESIGN.md`. **MUST NOT** memakai hex/px liar di luar token.
 - Klien tidak pernah dianggap tepercaya: validasi sisi klien hanya untuk UX.
 
 ## 8. Pengujian

@@ -1,7 +1,7 @@
 # TASKS.md — Papan Kanban Eksekusi
 
 > Kerjakan **berurutan**, satu task per giliran (lihat `RULES.md` §0). Centang `[x]` saat **Definition of Done (DoD)** terpenuhi. Pindahkan task yang sedang dikerjakan ke **In Progress**.
-> Backend dulu, frontend mengikuti `docs/DESIGN.md`. ★ = bagian inti 30% (prioritas tertinggi).
+> Backend dulu, frontend mengikuti `DESIGN.md`. ★ = bagian inti 30% (prioritas tertinggi).
 
 ## In Progress
 
@@ -98,15 +98,15 @@ _(kosong)_
   - Status: **selesai**. `PUT /appointments/{id}/medical-record` mengembalikan 200 untuk create/update (idempoten); `GET` per appointment dan `GET /patients/{id}/medical-records` mengikuti policy. `PatientMedicalRecordTest` 8 tes / 58 assertion hijau; otorisasi dan penolakan appointment non-`COMPLETED` (409 `INVALID_STATE_TRANSITION`) diuji.
   - DoD: tes otorisasi + tes menolak appointment non-`COMPLETED`.
 
-### Fase 7 — Frontend Vue _(acuan desain: `docs/DESIGN.md`, tema Soft Friendly)_
+### Fase 7 — Frontend Vue _(acuan desain: `DESIGN.md`, tema Soft Friendly)_
 
-- [x] **T-070** Init Vue 3 + Vite + TS + Tailwind + Pinia + Router + axios; token `docs/DESIGN.md` → konfigurasi Tailwind; halaman `/styleguide`.
-  - Status: **selesai**. Setup dasar dan token sudah terpasang; komponen dasar (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `StatusBadge`, `SkeletonBlock`, `EmptyState`, `ErrorState`, `ConfirmDialog`, `ToastHost`, `DataTable`) plus komponen domain (`DoctorCard`, `DayStrip`, `SlotPicker`, `AppointmentCard`) dibuat memakai token, tanpa hex/px liar dan tanpa pustaka UI baru. `docs/DESIGN.md` kini menjadi penunjuk ke `DESIGN.md` di root (satu sumber kebenaran).
+- [x] **T-070** Init Vue 3 + Vite + TS + Tailwind + Pinia + Router + axios; token `DESIGN.md` → konfigurasi Tailwind; halaman `/styleguide`.
+  - Status: **selesai**. Setup dasar dan token sudah terpasang; komponen dasar (`BaseButton`, `BaseInput`, `BaseSelect`, `BaseTextarea`, `StatusBadge`, `SkeletonBlock`, `EmptyState`, `ErrorState`, `ConfirmDialog`, `ToastHost`, `DataTable`) plus komponen domain (`DoctorCard`, `DayStrip`, `SlotPicker`, `AppointmentCard`) dibuat memakai token, tanpa hex/px liar dan tanpa pustaka UI baru. `DESIGN.md` di root adalah satu-satunya sumber kebenaran desain.
   - DoD: `/styleguide` menampilkan semua token dan komponen beserta state-nya; tidak ada hex/px liar di komponen. Terverifikasi: lint, type-check, build, 31 tes Vitest hijau.
   - Catatan: Node ≥ 22.22.2; install dengan `npm ci` (lockfile disertakan). `npm install` polos di npm 10.9.x bisa gagal (`Cannot read properties of null (reading 'edgesOut')`); solusinya `npm ci` atau npm ≥ 11.
 - [x] **T-071** Klien API (`src/api/client.ts`) + interceptor (401 → logout, error → `ApiError` dengan `code`) + tipe di `src/types/`. Pemulihan `SLOT_TAKEN` (refresh slot) dikerjakan di T-073 lewat `ApiError.code`.
 - [ ] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
-  - Status: store auth + route guard + tesnya sudah ada; sisa: UI login/register dan shell (mengikuti `docs/DESIGN.md`).
+  - Status: store auth + route guard + tesnya sudah ada; sisa: UI login/register dan shell (mengikuti `DESIGN.md`).
 - [ ] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
 - [ ] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
 - [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.

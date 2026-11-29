@@ -343,4 +343,4 @@ return [
 - `src/stores/`: `auth` (token, user, role), `booking` (dokter terpilih, tanggal, slot).
 - `src/router/`: guard berdasarkan `role`; dua shell terpisah (pasien, resepsionis).
 - `src/types/`: tipe TypeScript mengikuti kontrak API (§6).
-- State wajib di setiap halaman data: loading (skeleton), empty, error. Detail visual di `docs/DESIGN.md`.
+- State wajib di setiap halaman data: loading (skeleton), empty, error. Detail visual di `DESIGN.md`.

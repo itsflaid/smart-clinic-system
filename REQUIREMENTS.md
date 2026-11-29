@@ -1,7 +1,7 @@
 # REQUIREMENTS.md — Smart Clinic System
 
 > Sumber kebenaran untuk **apa** yang dibangun. Baca file ini sebelum menulis kode apa pun.
-> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `docs/DESIGN.md` (UI/UX), `docs/PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
+> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `DESIGN.md` (UI/UX), `docs/PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
 
 ## 1. Ringkasan
 

@@ -6,7 +6,7 @@ Smart Clinic System: reservasi klinik pratama (UAS Vibe Coding, Tema 1). Monorep
 
 1. `REQUIREMENTS.md` (apa) → `ARCHITECTURE.md` (bagaimana) → `RULES.md` (aturan keras, MUST/MUST NOT)
 2. `TASKS.md`: kerjakan **satu task** (`T-xxx`) per giliran, berurutan
-3. `docs/DESIGN.md` sebelum menyentuh UI; `docs/PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
+3. `DESIGN.md` sebelum menyentuh UI; `docs/PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
 
 Jika spesifikasi ambigu atau saling bertentangan: **berhenti dan tanya**, jangan mengarang.
 
@@ -38,7 +38,7 @@ npm run type-check && npm run lint && npm run build
 - Tangkap `QueryException` (1062) **di luar** `DB::transaction()`; transaksi booking sekecil mungkin.
 - `patient_id` untuk role pasien selalu diturunkan dari token, bukan dari body.
 - Logika bisnis di `app/Services`, bukan di controller atau komponen Vue.
-- UI hanya memakai token dan komponen di `docs/DESIGN.md`; tanpa hex/px liar, tanpa pustaka UI baru.
+- UI hanya memakai token dan komponen di `DESIGN.md`; tanpa hex/px liar, tanpa pustaka UI baru.
 - Format error API seragam; kode error dan pesan mengikuti `ARCHITECTURE.md` §6.
 - Jangan menambah dependency, mengubah kontrak API, atau mengubah aturan bisnis tanpa memperbarui dokumen terkait.
 
