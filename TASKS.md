@@ -53,11 +53,14 @@ _(kosong)_
 
 ### Fase 3 — Dokter, Jadwal, Slot
 
-- [ ] **T-030** Endpoint baca dokter: list (filter spesialisasi), detail + jadwal. (dep: T-022)
-- [ ] **T-031** Resepsionis: CRUD dokter (nonaktifkan, bukan hapus) + `PUT /doctors/{id}/schedules` (validasi tidak overlap, selaras grid 30 menit). (dep: T-030)
-- [ ] **T-032** `SlotService`: `forDate()` dan `assertBookable()` sesuai `ARCHITECTURE.md` §8. (dep: T-031)
-  - DoD: unit test untuk grid, blok istirahat, zona waktu WITA↔UTC, lampau/terlalu cepat/terlalu jauh, dokter nonaktif.
-- [ ] **T-033** `GET /doctors/{id}/slots?date=` dengan `is_available`. (dep: T-032)
+- [x] **T-030** Endpoint baca dokter: list (filter spesialisasi), detail + jadwal. (dep: T-022)
+  - Status: **selesai**. `DoctorService`, `DoctorResource`, tes untuk dokter nonaktif, filter, detail, dan 404 seragam.
+- [x] **T-031** Resepsionis: CRUD dokter (nonaktifkan, bukan hapus) + `PUT /doctors/{id}/schedules` (validasi tidak overlap, selaras grid 30 menit). (dep: T-030)
+  - Status: **selesai**. `UpdateSchedulesRequest` menolak overlap dan jam di luar grid; jadwal diganti dalam transaksi.
+- [x] **T-032** `SlotService`: `forDate()` dan `assertBookable()` sesuai `ARCHITECTURE.md` §8. (dep: T-031)
+  - Status: **selesai**. Tes mencakup grid 30 menit, blok istirahat, konversi WITA↔UTC, lampau/terlalu cepat/terlalu jauh, dokter nonaktif.
+- [x] **T-033** `GET /doctors/{id}/slots?date=` dengan `is_available`. (dep: T-032)
+  - Status: **selesai**. Slot terisi ditandai `false`; tanggal tidak valid → 422.
 
 ### Fase 4 — ★ Booking Inti (The 30% Hard Problem)
 

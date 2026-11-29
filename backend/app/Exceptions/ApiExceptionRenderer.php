@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -34,7 +36,9 @@ final class ApiExceptionRenderer
             $e instanceof DomainException => $this->error($e->getMessage(), $e->errorCode(), $e->httpStatus()),
             $e instanceof ValidationException => $this->error('Data yang dikirim tidak valid.', 'VALIDATION_ERROR', 422, $e->errors()),
             $e instanceof AuthenticationException => $this->error('Sesi tidak valid atau sudah berakhir. Silakan login kembali.', 'UNAUTHENTICATED', 401),
+            $e instanceof AuthorizationException => $this->error('Anda tidak berhak melakukan aksi ini.', 'FORBIDDEN', 403),
             $e instanceof AccessDeniedHttpException => $this->error('Anda tidak berhak melakukan aksi ini.', 'FORBIDDEN', 403),
+            $e instanceof ModelNotFoundException => $this->error('Data tidak ditemukan.', 'NOT_FOUND', 404),
             $e instanceof NotFoundHttpException => $this->error('Data tidak ditemukan.', 'NOT_FOUND', 404),
             $e instanceof MethodNotAllowedHttpException => $this->error('Metode HTTP tidak diizinkan.', 'METHOD_NOT_ALLOWED', 405, headers: $e->getHeaders()),
             $e instanceof TooManyRequestsHttpException => $this->error('Terlalu banyak permintaan. Coba lagi sebentar.', 'TOO_MANY_REQUESTS', 429, headers: $e->getHeaders()),
