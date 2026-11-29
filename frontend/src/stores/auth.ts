@@ -23,6 +23,17 @@ function writeToken(token: string | null): void {
   }
 }
 
+export interface RegisterPayload {
+  name: string
+  email: string
+  password: string
+  password_confirmation: string
+  birth_date: string
+  gender: 'L' | 'P'
+  phone: string
+  address?: string
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(readToken())
   const user = ref<User | null>(null)
@@ -50,6 +61,14 @@ export const useAuthStore = defineStore('auth', () => {
     setSession(data.data.token, data.data.user)
   }
 
+  async function register(payload: RegisterPayload): Promise<void> {
+    const { data } = await api.post<ApiSuccess<{ token: string; user: User }>>(
+      '/auth/register',
+      payload,
+    )
+    setSession(data.data.token, data.data.user)
+  }
+
   async function fetchMe(): Promise<void> {
     const { data } = await api.get<ApiSuccess<User>>('/auth/me')
     user.value = data.data
@@ -63,5 +82,16 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, user, isAuthenticated, role, setSession, clearSession, login, fetchMe, logout }
+  return {
+    token,
+    user,
+    isAuthenticated,
+    role,
+    setSession,
+    clearSession,
+    login,
+    register,
+    fetchMe,
+    logout,
+  }
 })

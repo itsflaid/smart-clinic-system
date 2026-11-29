@@ -105,8 +105,9 @@ _(kosong)_
   - DoD: `/styleguide` menampilkan semua token dan komponen beserta state-nya; tidak ada hex/px liar di komponen. Terverifikasi: lint, type-check, build, 31 tes Vitest hijau.
   - Catatan: Node ≥ 22.22.2; install dengan `npm ci` (lockfile disertakan). `npm install` polos di npm 10.9.x bisa gagal (`Cannot read properties of null (reading 'edgesOut')`); solusinya `npm ci` atau npm ≥ 11.
 - [x] **T-071** Klien API (`src/api/client.ts`) + interceptor (401 → logout, error → `ApiError` dengan `code`) + tipe di `src/types/`. Pemulihan `SLOT_TAKEN` (refresh slot) dikerjakan di T-073 lewat `ApiError.code`.
-- [ ] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
-  - Status: store auth + route guard + tesnya sudah ada; sisa: UI login/register dan shell (mengikuti `DESIGN.md`).
+- [x] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
+  - Status: **selesai**. Login/register memakai komponen dan token `DESIGN.md`; `auth.register()` menyimpan sesi; rute pasien/resepsionis bersarang di shell masing-masing dengan guard per role. Halaman yang belum ada memakai `PlaceholderView` sementara.
+  - DoD: error API tampil per field, tombol nonaktif saat request, redirect login hanya untuk path internal, navigasi shell sesuai role. Terverifikasi: lint, type-check, build, 37 tes Vitest hijau.
 - [ ] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
 - [ ] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
 - [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
