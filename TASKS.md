@@ -108,7 +108,9 @@ _(kosong)_
 - [x] **T-072** Store auth, halaman login/register, route guard per role, dua shell.
   - Status: **selesai**. Login/register memakai komponen dan token `DESIGN.md`; `auth.register()` menyimpan sesi; rute pasien/resepsionis bersarang di shell masing-masing dengan guard per role. Halaman yang belum ada memakai `PlaceholderView` sementara.
   - DoD: error API tampil per field, tombol nonaktif saat request, redirect login hanya untuk path internal, navigasi shell sesuai role. Terverifikasi: lint, type-check, build, 37 tes Vitest hijau.
-- [ ] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
+- [x] **T-073** Alur pasien: daftar dokter → pilih tanggal/slot → konfirmasi booking → riwayat + batal. Tangani konflik 409 dengan pesan jelas dan slot ter-refresh.
+  - Status: **selesai**. Beranda, daftar dokter + filter, booking (DayStrip/SlotPicker/ringkasan), janji saya (tab, batal via dialog, rekam medis), dan profil sendiri. `SLOT_TAKEN` memicu toast warning, refresh slot, hapus pilihan, dan fokus ke slot tersedia pertama; `PATIENT_OVERLAP` menautkan ke daftar janji.
+  - DoD: state loading/empty/error tiap halaman, tombol dinonaktifkan saat request, batas batal H−2 jam dipatuhi di UI (BR-04). Terverifikasi: lint, type-check, build, 48 tes Vitest hijau.
 - [ ] **T-074** Alur resepsionis: dashboard jadwal harian, booking atas nama pasien, CRUD pasien/dokter/jadwal, tandai selesai/no-show, form rekam medis.
 - [ ] **T-075** State loading/empty/error di seluruh halaman; nonaktifkan tombol saat request berjalan.
 

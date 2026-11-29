@@ -69,4 +69,10 @@ export interface MedicalRecord {
   notes?: string | null
   recorded_by: number
   created_at?: string
+  appointment?: {
+    id: number
+    status: AppointmentStatus
+    slot_start: string
+  }
+  patient?: Pick<Patient, 'id' | 'full_name' | 'medical_record_no'>
 }

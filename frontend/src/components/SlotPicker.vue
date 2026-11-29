@@ -47,6 +47,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
     return
   }
 }
+
+/** Dipanggil setelah konflik 409: fokus ke slot tersedia pertama (DESIGN.md §6). */
+function focusFirstAvailable(): void {
+  const index = props.slots.findIndex((slot) => slot.is_available)
+  if (index >= 0) buttons.value[index]?.focus()
+}
+
+defineExpose({ focusFirstAvailable })
 </script>
 
 <template>

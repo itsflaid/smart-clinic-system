@@ -17,6 +17,32 @@ const MONTH_NAMES = [
   'Desember',
 ]
 const MONTH_SHORT = MONTH_NAMES.map((month) => month.slice(0, 3))
+const WEEKDAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+
+export interface ClinicDay {
+  date: string
+  weekday: string
+  dayNumber: string
+  /** ISO day-of-week (1 = Senin … 7 = Minggu). */
+  isoDay: number
+}
+
+/** Deretan tanggal WITA mulai hari ini, dipakai DayStrip. */
+export function nextClinicDays(count = 7, now = new Date()): ClinicDay[] {
+  const [year, month, day] = todayAtClinic(now).split('-').map(Number)
+  const start = Date.UTC(year!, month! - 1, day!)
+
+  return Array.from({ length: count }, (_, index) => {
+    const current = new Date(start + index * 86_400_000)
+    const isoDay = current.getUTCDay() || 7
+    return {
+      date: current.toISOString().slice(0, 10),
+      weekday: WEEKDAY_SHORT[isoDay - 1] ?? '',
+      dayNumber: String(current.getUTCDate()),
+      isoDay,
+    }
+  })
+}
 
 /** Tanggal lokal klinik (YYYY-MM-DD), bukan UTC. */
 export function todayAtClinic(now = new Date()): string {
@@ -79,6 +105,11 @@ export function formatDateShort(value: string): string {
 
 export function practicingToday(doctor: Doctor, now = new Date()): boolean {
   return Boolean(doctor.schedules?.some((schedule) => schedule.day_of_week === isoDayAtClinic(now)))
+}
+
+/** BR-04: pasien hanya bisa membatalkan sebelum H−2 jam. */
+export function pastPatientCancelWindow(iso: string, now = new Date()): boolean {
+  return now.getTime() > new Date(iso).getTime() - 2 * 60 * 60 * 1000
 }
 
 export type SlotVisualState = 'selected' | 'taken' | 'unavailable' | 'available'

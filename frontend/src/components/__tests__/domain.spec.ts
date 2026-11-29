@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 
 import DayStrip from '../DayStrip.vue'
 import DoctorCard from '../DoctorCard.vue'
@@ -37,6 +38,19 @@ describe('SlotPicker', () => {
 
     await wrapper.findAll('[role="radio"]')[2]?.trigger('click')
     expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([slots[2]?.start])
+  })
+
+  it('memfokuskan slot tersedia pertama setelah konflik', async () => {
+    const wrapper = mount(SlotPicker, {
+      props: { slots, modelValue: null },
+      attachTo: document.body,
+    })
+    const exposed = wrapper.vm as unknown as { focusFirstAvailable: () => void }
+    exposed.focusFirstAvailable()
+    await nextTick()
+
+    expect(document.activeElement).toBe(wrapper.findAll('[role="radio"]')[0]?.element)
+    wrapper.unmount()
   })
 })
 

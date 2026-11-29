@@ -37,20 +37,22 @@ const router = createRouter({
         {
           path: 'doctors',
           name: 'patient-doctors',
-          component: placeholder,
-          meta: { title: 'Cari dokter' },
+          component: () => import('@/views/patient/PatientDoctorsView.vue'),
+        },
+        {
+          path: 'doctors/:doctorId',
+          name: 'patient-booking',
+          component: () => import('@/views/patient/PatientBookingView.vue'),
         },
         {
           path: 'appointments',
           name: 'patient-appointments',
-          component: placeholder,
-          meta: { title: 'Janji saya' },
+          component: () => import('@/views/patient/PatientAppointmentsView.vue'),
         },
         {
           path: 'profile',
           name: 'patient-profile',
-          component: placeholder,
-          meta: { title: 'Profil' },
+          component: () => import('@/views/patient/PatientProfileView.vue'),
         },
       ],
     },
