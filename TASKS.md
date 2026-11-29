@@ -120,6 +120,8 @@ _(kosong)_
 
 ### Fase 8 — Pengerasan & Demo
 
-- [ ] **T-080** Rate limit booking (30/menit/user); audit checklist keamanan `RULES.md` §5; pastikan AC-08 dan AC-09.
+- [x] **T-080** Rate limit booking (30/menit/user); audit checklist keamanan `RULES.md` §5; pastikan AC-08 dan AC-09.
+  - Status: **selesai**. Limiter bernama `booking` (30/menit per user id, fallback IP) dipasang di `POST /appointments`; respons 429 memakai envelope seragam `TOO_MANY_REQUESTS` + `Retry-After`. Audit §5: password hash, CORS origin dari `.env`, tanpa secret di repo, tanpa log token/password/rekam medis, policy pasien, AC-08/AC-09 sudah diuji.
+  - DoD: tes kuota per user dan kuota tidak bersama antaruser. Terverifikasi: `composer lint` + `composer test` (82 tes, 433 asersi).")}
 - [ ] **T-081** Skrip demo presentasi: (1) happy path singkat, (2) tembakan 50 request serentak ke satu slot, (3) double-click idempotent, (4) cancel vs complete, (5) kontras tanpa unique index. Fokus edge case, bukan happy path.
 - [ ] **T-082** Final check Definition of Done di `REQUIREMENTS.md` §10; `README.md` (setup Laragon, akun demo, cara menjalankan tes konkurensi) dan `AGENTS.md` dirapikan.

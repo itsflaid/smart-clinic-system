@@ -30,7 +30,9 @@ Route::prefix('v1')->group(function (): void {
     });
 
     Route::middleware('auth:sanctum')->group(function (): void {
-        Route::post('appointments', [AppointmentController::class, 'store'])->name('api.v1.appointments.store');
+        Route::post('appointments', [AppointmentController::class, 'store'])
+            ->middleware('throttle:booking')
+            ->name('api.v1.appointments.store');
         Route::get('appointments', [AppointmentController::class, 'index'])->name('api.v1.appointments.index');
         Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('api.v1.appointments.show');
         Route::patch('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
