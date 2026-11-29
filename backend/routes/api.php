@@ -5,6 +5,8 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\V1\AppointmentController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\DoctorController;
+use App\Http\Controllers\Api\V1\MedicalRecordController;
+use App\Http\Controllers\Api\V1\PatientController;
 use App\Http\Controllers\Api\V1\PingController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,6 +35,16 @@ Route::prefix('v1')->group(function (): void {
         Route::get('appointments/{appointment}', [AppointmentController::class, 'show'])->name('api.v1.appointments.show');
         Route::patch('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])
             ->name('api.v1.appointments.cancel');
+        Route::get('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'show'])
+            ->name('api.v1.appointments.medical-record.show');
+        Route::get('patients/{patient}/medical-records', [MedicalRecordController::class, 'history'])
+            ->name('api.v1.patients.medical-records');
+
+        // "me" harus didefinisikan sebelum "/patients/{patient}".
+        Route::middleware('role:patient')->group(function (): void {
+            Route::get('patients/me', [PatientController::class, 'me'])->name('api.v1.patients.me');
+            Route::put('patients/me', [PatientController::class, 'updateMe'])->name('api.v1.patients.update-me');
+        });
 
         Route::get('doctors', [DoctorController::class, 'index'])->name('api.v1.doctors.index');
         Route::get('doctors/{doctor}/slots', [DoctorController::class, 'slots'])->name('api.v1.doctors.slots');
@@ -48,6 +60,13 @@ Route::prefix('v1')->group(function (): void {
                 ->name('api.v1.appointments.complete');
             Route::patch('appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])
                 ->name('api.v1.appointments.no-show');
+            Route::put('appointments/{appointment}/medical-record', [MedicalRecordController::class, 'store'])
+                ->name('api.v1.appointments.medical-record.upsert');
+
+            Route::get('patients', [PatientController::class, 'index'])->name('api.v1.patients.index');
+            Route::post('patients', [PatientController::class, 'store'])->name('api.v1.patients.store');
+            Route::get('patients/{patient}', [PatientController::class, 'show'])->name('api.v1.patients.show');
+            Route::put('patients/{patient}', [PatientController::class, 'update'])->name('api.v1.patients.update');
         });
     });
 });

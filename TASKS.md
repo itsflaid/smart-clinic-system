@@ -92,8 +92,10 @@ _(kosong)_
 
 ### Fase 6 — Pasien & Rekam Medis
 
-- [ ] **T-060** Endpoint pasien: resepsionis CRUD + cari; pasien `GET/PUT /patients/me` (route `me` sebelum `{patient}`). (dep: T-022)
-- [ ] **T-061** Rekam medis: upsert (hanya `COMPLETED`, resepsionis), baca per appointment, riwayat per pasien; pasien hanya miliknya. (dep: T-052, T-060)
+- [x] **T-060** Endpoint pasien: resepsionis CRUD + cari; pasien `GET/PUT /patients/me` (route `me` sebelum `{patient}`). (dep: T-022)
+  - Status: **selesai**. `PatientService` + `PatientController`: `GET /patients?q=`, `POST /patients` (201, walk-in tanpa `user_id`), `GET/PUT /patients/me` (dari token), `GET/PUT /patients/{patient}` (resepsionis). DELETE tidak disediakan sesuai kontrak dan FK `restrictOnDelete`.
+- [x] **T-061** Rekam medis: upsert (hanya `COMPLETED`, resepsionis), baca per appointment, riwayat per pasien; pasien hanya miliknya. (dep: T-052, T-060)
+  - Status: **selesai**. `PUT /appointments/{id}/medical-record` mengembalikan 200 untuk create/update (idempoten); `GET` per appointment dan `GET /patients/{id}/medical-records` mengikuti policy. `PatientMedicalRecordTest` 8 tes / 58 assertion hijau; otorisasi dan penolakan appointment non-`COMPLETED` (409 `INVALID_STATE_TRANSITION`) diuji.
   - DoD: tes otorisasi + tes menolak appointment non-`COMPLETED`.
 
 ### Fase 7 — Frontend Vue _(acuan desain: `docs/DESIGN.md`, tema Soft Friendly)_
