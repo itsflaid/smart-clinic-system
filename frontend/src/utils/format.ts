@@ -56,6 +56,11 @@ export function todayAtClinic(now = new Date()): string {
   return `${part('year')}-${part('month')}-${part('day')}`
 }
 
+/** Tanggal lokal klinik (YYYY-MM-DD) dari timestamp ISO/UTC dari API. */
+export function dateAtClinic(iso: string): string {
+  return todayAtClinic(new Date(iso))
+}
+
 /** ISO day-of-week (1 = Senin … 7 = Minggu) di zona waktu klinik. */
 export function isoDayAtClinic(now = new Date()): number {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -114,10 +119,24 @@ export function pastPatientCancelWindow(iso: string, now = new Date()): boolean 
 
 export type SlotVisualState = 'selected' | 'taken' | 'unavailable' | 'available'
 
+/**
+ * Cermin config/clinic.php (min_lead_minutes, booking_horizon_days), hanya untuk
+ * membedakan label "terisi" vs "tidak tersedia". Penentu akhir tetap server.
+ */
+export const BOOKING_LEAD_MINUTES = 60
+export const BOOKING_HORIZON_DAYS = 30
+
+/**
+ * Slot tidak tersedia karena sudah lewat / terlalu dekat / di luar horizon
+ * ('unavailable'), bukan karena dipesan orang lain ('taken'), DESIGN.md §SlotPicker.
+ */
 export function slotVisualState(slot: Slot, selected: string | null, now = new Date()): SlotVisualState {
   if (selected === slot.start) return 'selected'
   if (!slot.is_available) {
-    return new Date(slot.start).getTime() <= now.getTime() ? 'unavailable' : 'taken'
+    const start = new Date(slot.start).getTime()
+    const earliest = now.getTime() + BOOKING_LEAD_MINUTES * 60_000
+    const latest = now.getTime() + BOOKING_HORIZON_DAYS * 86_400_000
+    return start < earliest || start > latest ? 'unavailable' : 'taken'
   }
   return 'available'
 }

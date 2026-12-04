@@ -16,7 +16,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, AppointmentStatus, Doctor, Patient } from '@/types/domain'
-import { formatDateShort, formatTime } from '@/utils/format'
+import { dateAtClinic, formatDateShort, formatTime } from '@/utils/format'
 
 const router = useRouter()
 const toast = useToastStore()
@@ -175,7 +175,7 @@ onMounted(() => {
     <DataTable v-else-if="rows.length" :columns="columns" :rows="rows" caption="Daftar janji temu">
       <template #cell-time="{ value }">
         <p class="font-bold tabular-nums">
-          {{ formatDateShort((value as Appointment).slot_start.slice(0, 10)) }}
+          {{ formatDateShort(dateAtClinic((value as Appointment).slot_start)) }}
         </p>
         <p class="text-xs text-mute">{{ formatTime((value as Appointment).slot_start) }} WITA</p>
       </template>

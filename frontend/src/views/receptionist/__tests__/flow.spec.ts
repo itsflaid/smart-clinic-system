@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { nextTick } from 'vue'
@@ -117,16 +117,79 @@ describe('alur resepsionis', () => {
     vi.restoreAllMocks()
   })
 
-  it('dashboard menampilkan statistik dan jadwal per dokter', async () => {
-    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(), appointment()]))
-    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
-    const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
-    await flushPromises()
+  describe('dashboard', () => {
+    // Jumat 4 Des 2026, 11:00 WITA. Hanya Date yang dipalsukan agar flushPromises tetap jalan.
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-04T03:00:00Z'))
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
 
-    expect(wrapper.text()).toContain('Janji hari ini')
-    expect(wrapper.text()).toContain('Budi Santoso')
-    expect(wrapper.text()).toContain('08.00 WITA')
-    wrapper.unmount()
+    const at = (id: number, start: string, status: Appointment['status'] = 'BOOKED'): Appointment => ({
+      ...appointment(status),
+      id,
+      slot_start: start,
+      slot_end: start,
+    })
+
+    /** Meniru backend: ?date= mengembalikan janji hari itu, ?status=BOOKED mengembalikan semua BOOKED. */
+    function mockApi(todayItems: Appointment[], bookedItems: Appointment[]) {
+      vi.spyOn(clinicApi, 'appointments').mockImplementation(async (filters) =>
+        response(filters?.date ? todayItems : bookedItems),
+      )
+      vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    }
+
+    it('menampilkan statistik, kapasitas dokter, dan jadwal hari ini', async () => {
+      const items = [
+        at(1, '2026-12-04T06:00:00Z'), // 14:00 WITA, belum lewat
+        at(2, '2026-12-04T05:00:00Z', 'CANCELLED'),
+      ]
+      mockApi(items, [items[0]!])
+      const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+      await flushPromises()
+
+      const text = wrapper.text()
+      expect(text).toContain('Janji hari ini')
+      expect(text).toContain('1 dibatalkan')
+      expect(text).toContain('Budi Santoso')
+      expect(text).toContain('14.00 WITA')
+      expect(text).toContain('1/8 slot terisi')
+      wrapper.unmount()
+    })
+
+    it('janji untuk hari lain tetap terlihat sebagai mendatang walau hari ini kosong', async () => {
+      mockApi([], [at(9, '2026-12-05T01:00:00Z')]) // besok 09:00 WITA
+      const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+      await flushPromises()
+
+      const text = wrapper.text()
+      expect(text).toContain('Pasien berikutnya')
+      expect(text).toContain('Besok')
+      expect(text).toContain('Budi Santoso')
+      expect(text).toContain('Janji mendatang')
+      expect(text).toContain('Belum ada janji hari ini')
+      wrapper.unmount()
+    })
+
+    it('janji yang jamnya lewat muncul di "Perlu ditindak" dan bisa langsung ditandai selesai', async () => {
+      const overdue = at(21, '2026-12-04T01:00:00Z') // 09:00 WITA, sudah lewat
+      mockApi([overdue], [overdue])
+      const complete = vi
+        .spyOn(clinicApi, 'complete')
+        .mockResolvedValue(response({ ...overdue, status: 'COMPLETED' as const }))
+      const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+      await flushPromises()
+
+      expect(wrapper.text()).toContain('Perlu ditindak')
+      await wrapper.findAll('button').find((item) => item.text() === 'Tandai selesai')!.trigger('click')
+      await flushPromises()
+
+      expect(complete).toHaveBeenCalledWith(21)
+      wrapper.unmount()
+    })
   })
 
   it('menandai janji selesai dari daftar janji', async () => {
@@ -257,6 +320,42 @@ describe('alur resepsionis', () => {
 
     expect(save).toHaveBeenCalledWith(9, expect.objectContaining({ complaint: 'Demam', diagnosis: 'ISPA' }))
     expect(toast.items[0]?.message).toBe('Rekam medis disimpan')
+    wrapper.unmount()
+  })
+  it('tombol Riwayat membuka panel berisi janji dan rekam medis pasien', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    const appointments = vi
+      .spyOn(clinicApi, 'appointments')
+      .mockResolvedValue(response([appointment('COMPLETED')]))
+    vi.spyOn(clinicApi, 'patientHistory').mockResolvedValue(response([medicalRecord]))
+    const { wrapper } = await mountView(ReceptionistPatientsView, '/receptionist/patients')
+    await flushPromises()
+
+    const button = wrapper.findAll('button').find((item) => item.text() === 'Riwayat')
+    expect(button, 'tombol Riwayat harus ada').toBeTruthy()
+    await button!.trigger('click')
+    await flushPromises()
+
+    expect(appointments).toHaveBeenCalledWith({ patient_id: 7 })
+    expect(wrapper.text()).toContain('Riwayat · Budi Santoso')
+    expect(wrapper.text()).toContain('dr. Alya Pratama')
+    expect(wrapper.text()).toContain('Selesai')
+    expect(wrapper.text()).toContain('ISPA')
+    wrapper.unmount()
+  })
+
+  it('riwayat pasien yang baru punya janji (belum ada rekam medis) tidak kosong', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment('BOOKED')]))
+    vi.spyOn(clinicApi, 'patientHistory').mockResolvedValue(response([]))
+    const { wrapper } = await mountView(ReceptionistPatientsView, '/receptionist/patients')
+    await flushPromises()
+
+    await wrapper.findAll('button').find((item) => item.text() === 'Riwayat')!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Dipesan')
+    expect(wrapper.text()).not.toContain('Belum ada riwayat')
     wrapper.unmount()
   })
 })

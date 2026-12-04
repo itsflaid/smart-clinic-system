@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 
@@ -16,6 +16,15 @@ const doctor: Doctor = {
 }
 
 describe('SlotPicker', () => {
+  // Jam dikunci agar label "terisi" vs "tidak tersedia" tidak bergantung tanggal berjalan.
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-01T00:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   const slots = [
     { start: '2026-12-02T01:00:00Z', end: '2026-12-02T01:30:00Z', is_available: true },
     { start: '2026-12-02T01:30:00Z', end: '2026-12-02T02:00:00Z', is_available: false },
