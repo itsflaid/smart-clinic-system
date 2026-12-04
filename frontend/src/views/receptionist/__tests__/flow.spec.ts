@@ -190,6 +190,31 @@ describe('alur resepsionis', () => {
       expect(complete).toHaveBeenCalledWith(21)
       wrapper.unmount()
     })
+
+    it('menampilkan label sumber janji saat field ada', async () => {
+      const items = [
+        { ...at(1, '2026-12-04T06:00:00Z'), booked_by_role: 'patient' as const },
+        { ...at(2, '2026-12-04T05:00:00Z', 'CANCELLED'), booked_by_role: 'receptionist' as const },
+      ]
+      mockApi(items, [{ ...items[0]!, booked_by_role: 'patient' as const }])
+      const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+      await flushPromises()
+
+      expect(wrapper.text()).toContain('Via pasien')
+      wrapper.unmount()
+    })
+
+    it('tetap render tanpa error saat booked_by_role tidak ada', async () => {
+      const items = [at(1, '2026-12-04T06:00:00Z')]
+      mockApi(items, items)
+      const { wrapper } = await mountView(ReceptionistHomeView, '/receptionist')
+      await flushPromises()
+
+      expect(wrapper.text()).toContain('Budi Santoso')
+      expect(wrapper.text()).not.toContain('Via pasien')
+      expect(wrapper.text()).not.toContain('Via resepsionis')
+      wrapper.unmount()
+    })
   })
 
   it('menandai janji selesai dari daftar janji', async () => {

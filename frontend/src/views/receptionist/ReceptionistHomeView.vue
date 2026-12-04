@@ -13,7 +13,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, Doctor } from '@/types/domain'
-import { buildDoctorCards, dayLabel, summarizeDashboard } from '@/utils/dashboard'
+import { buildDoctorCards, dayLabel, sourceLabel, summarizeDashboard } from '@/utils/dashboard'
 import { formatTime, todayAtClinic } from '@/utils/format'
 
 /** Daftar "perlu ditindak" dan "mendatang" dibatasi agar dashboard tetap ringkas. */
@@ -42,6 +42,7 @@ const stats = computed(() => [
     label: 'Janji hari ini',
     value: summary.value.activeToday,
     hint: `${summary.value.cancelledToday} dibatalkan · ${summary.value.noShowToday} tidak hadir`,
+    extraHint: `${summary.value.viaPatientToday} via pasien · ${summary.value.viaReceptionistToday} via resepsionis`,
     tone: 'text-primary',
   },
   {
@@ -155,6 +156,7 @@ onUnmounted(() => {
             <p class="text-sm text-mute">{{ item.label }}</p>
             <p class="mt-1 text-3xl font-extrabold tabular-nums" :class="item.tone">{{ item.value }}</p>
             <p class="mt-1 text-xs text-mute">{{ item.hint }}</p>
+            <p v-if="item.extraHint" class="mt-1 text-xs text-mute">{{ item.extraHint }}</p>
           </div>
         </template>
       </div>
@@ -259,7 +261,9 @@ onUnmounted(() => {
                   {{ dayLabel(item.slot_start, now) }}, {{ formatTime(item.slot_start) }} WITA
                 </p>
                 <p class="truncate text-sm text-mute">
-                  {{ patientName(item) }} · {{ doctorLabel(item) }}
+                  {{ patientName(item) }}
+                  <span v-if="sourceLabel(item)" class="text-xs">· {{ sourceLabel(item) }}</span>
+                  · {{ doctorLabel(item) }}
                 </p>
               </div>
               <StatusBadge :status="item.status" />
@@ -300,7 +304,10 @@ onUnmounted(() => {
                 >
                   <div class="min-w-0">
                     <p class="font-bold tabular-nums text-ink">{{ formatTime(item.slot_start) }} WITA</p>
-                    <p class="truncate text-sm text-mute">{{ patientName(item) }}</p>
+                    <p class="truncate text-sm text-mute">
+                      {{ patientName(item) }}
+                      <span v-if="sourceLabel(item)" class="text-xs">· {{ sourceLabel(item) }}</span>
+                    </p>
                   </div>
                   <StatusBadge :status="item.status" />
                 </li>

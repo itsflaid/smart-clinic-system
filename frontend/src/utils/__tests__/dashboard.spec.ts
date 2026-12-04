@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Appointment, Doctor } from '@/types/domain'
-import { buildDoctorCards, dayLabel, doctorCapacityToday, summarizeDashboard } from '../dashboard'
+import { buildDoctorCards, dayLabel, doctorCapacityToday, sourceLabel, summarizeDashboard } from '../dashboard'
 
 // Jumat 4 Des 2026, 11:00 WITA
 const now = new Date('2026-12-04T03:00:00Z')
 
-function appt(id: number, start: string, status: Appointment['status'] = 'BOOKED', doctorId = 1): Appointment {
+function appt(
+  id: number,
+  start: string,
+  status: Appointment['status'] = 'BOOKED',
+  doctorId = 1,
+  bookedByRole?: Appointment['booked_by_role'],
+): Appointment {
   return {
     id,
     doctor_id: doctorId,
     patient_id: id,
     booked_by: 1,
+    booked_by_role: bookedByRole,
     slot_start: start,
     slot_end: start,
     status,
@@ -74,6 +81,22 @@ describe('summarizeDashboard', () => {
     expect(summary.next).toBeNull()
     expect(summary.upcoming).toHaveLength(0)
   })
+
+  it('menghitung via pasien/resepsionis dari janji hari ini yang belum dibatalkan', () => {
+    const summary = summarizeDashboard(
+      [
+        appt(1, '2026-12-04T01:00:00Z', 'BOOKED', 1, 'patient'),
+        appt(2, '2026-12-04T02:00:00Z', 'COMPLETED', 1, 'receptionist'),
+        appt(3, '2026-12-04T03:00:00Z', 'CANCELLED', 1, 'patient'),
+        appt(4, '2026-12-04T04:00:00Z', 'NO_SHOW', 1, 'receptionist'),
+      ],
+      [],
+      now,
+    )
+
+    expect(summary.viaPatientToday).toBe(1)
+    expect(summary.viaReceptionistToday).toBe(2)
+  })
 })
 
 describe('doctorCapacityToday / buildDoctorCards', () => {
@@ -107,5 +130,15 @@ describe('dayLabel', () => {
     expect(dayLabel('2026-12-07T01:00:00Z', now)).toBe('7 Des 2026')
     // 16:00 UTC = 00:00 WITA tanggal berikutnya
     expect(dayLabel('2026-12-04T16:00:00Z', now)).toBe('Besok')
+  })
+})
+
+describe('sourceLabel', () => {
+  it('mengembalikan label sumber atau null', () => {
+    expect(sourceLabel(appt(1, '2026-12-04T01:00:00Z', 'BOOKED', 1, 'patient'))).toBe('Via pasien')
+    expect(sourceLabel(appt(2, '2026-12-04T01:00:00Z', 'BOOKED', 1, 'receptionist'))).toBe(
+      'Via resepsionis',
+    )
+    expect(sourceLabel(appt(3, '2026-12-04T01:00:00Z'))).toBeNull()
   })
 })

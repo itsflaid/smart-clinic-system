@@ -29,7 +29,7 @@ class AppointmentService
     public function list(User $actor, array $filters = []): Collection
     {
         $query = Appointment::query()
-            ->with(['doctor', 'patient'])
+            ->with(['doctor', 'patient', 'bookedBy'])
             ->orderBy('slot_start')
             ->orderBy('id');
 
@@ -65,7 +65,7 @@ class AppointmentService
 
     public function find(User $actor, int $id): Appointment
     {
-        $appointment = Appointment::with(['doctor', 'patient'])->findOrFail($id);
+        $appointment = Appointment::with(['doctor', 'patient', 'bookedBy'])->findOrFail($id);
         Gate::forUser($actor)->authorize('view', $appointment);
 
         return $appointment;
@@ -128,6 +128,6 @@ class AppointmentService
             throw new InvalidStateTransitionException;
         }
 
-        return $appointment->refresh()->loadMissing(['doctor', 'patient']);
+        return $appointment->refresh()->loadMissing(['doctor', 'patient', 'bookedBy']);
     }
 }

@@ -21,6 +21,7 @@ class AppointmentResource extends JsonResource
             'doctor_id' => $this->doctor_id,
             'patient_id' => $this->patient_id,
             'booked_by' => $this->booked_by,
+            'booked_by_role' => $this->whenLoaded('bookedBy', fn () => $this->bookedBy->role->value),
             'slot_start' => $this->slot_start?->toIso8601String(),
             'slot_end' => $this->slot_end?->toIso8601String(),
             'status' => $this->status,

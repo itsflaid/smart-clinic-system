@@ -25,6 +25,10 @@ export interface DashboardSummary {
   upcomingToday: number
   /** Janji BOOKED terdekat berikutnya, bisa hari ini atau hari lain. */
   next: Appointment | null
+  /** Janji hari ini (belum dibatalkan) yang dibuat pasien sendiri. */
+  viaPatientToday: number
+  /** Janji hari ini (belum dibatalkan) yang dibuat resepsionis. */
+  viaReceptionistToday: number
 }
 
 export interface DoctorDayCard {
@@ -64,8 +68,10 @@ export function summarizeDashboard(
   const todayDate = todayAtClinic(now)
   const cancelledToday = count('CANCELLED')
 
+  const activeTodayItems = todayItems.filter((item) => item.status !== 'CANCELLED')
+
   return {
-    activeToday: todayItems.length - cancelledToday,
+    activeToday: activeTodayItems.length,
     completedToday: count('COMPLETED'),
     cancelledToday,
     noShowToday: count('NO_SHOW'),
@@ -73,6 +79,8 @@ export function summarizeDashboard(
     overdue,
     upcomingToday: upcoming.filter((item) => dateAtClinic(item.slot_start) === todayDate).length,
     next: upcoming[0] ?? null,
+    viaPatientToday: activeTodayItems.filter((item) => item.booked_by_role === 'patient').length,
+    viaReceptionistToday: activeTodayItems.filter((item) => item.booked_by_role === 'receptionist').length,
   }
 }
 
@@ -153,4 +161,10 @@ export function dayLabel(iso: string, now = new Date()): string {
   if (date === today?.date) return 'Hari ini'
   if (date === tomorrow?.date) return 'Besok'
   return formatDateShort(date)
+}
+
+export function sourceLabel(item: Appointment): string | null {
+  if (item.booked_by_role === 'patient') return 'Via pasien'
+  if (item.booked_by_role === 'receptionist') return 'Via resepsionis'
+  return null
 }
