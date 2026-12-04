@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client'
 import { clinicApi, type PatientPayload } from '@/api/clinic'
@@ -11,14 +12,22 @@ import DataTable, { type DataTableColumn } from '@/components/ui/DataTable.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
+import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
-import type { MedicalRecord, Patient } from '@/types/domain'
-import { formatDateLong } from '@/utils/format'
+import type { Appointment, MedicalRecord, Patient } from '@/types/domain'
+import { formatDateLong, formatTime } from '@/utils/format'
 
+interface PatientHistory {
+  appointments: Appointment[]
+  records: MedicalRecord[]
+}
+
+const router = useRouter()
 const toast = useToastStore()
 const patients = useApiState<Patient[]>()
-const history = useApiState<MedicalRecord[]>()
+const history = useApiState<PatientHistory>()
+const historyPanel = ref<HTMLElement | null>(null)
 
 const search = ref('')
 const editing = ref<Patient | null>(null)
@@ -105,9 +114,27 @@ async function save(): Promise<void> {
   }
 }
 
-function openHistory(patient: Patient): void {
+/** Riwayat = semua janji pasien (terbaru dulu) + rekam medis per janji bila sudah diisi. */
+const historyItems = computed(() => {
+  const records = new Map((history.data.value?.records ?? []).map((record) => [record.appointment_id, record]))
+  return [...(history.data.value?.appointments ?? [])]
+    .sort((a, b) => b.slot_start.localeCompare(a.slot_start))
+    .map((appointment) => ({ appointment, record: records.get(appointment.id) ?? null }))
+})
+
+async function openHistory(patient: Patient): Promise<void> {
   historyPatient.value = patient
-  history.run(async () => (await clinicApi.patientHistory(patient.id)).data.data)
+  // Panel dirender di atas tabel dan digulir ke layar, supaya klik tidak terasa "tidak terjadi apa-apa".
+  await nextTick()
+  historyPanel.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+
+  await history.run(async () => {
+    const [appointments, records] = await Promise.all([
+      clinicApi.appointments({ patient_id: patient.id }),
+      clinicApi.patientHistory(patient.id),
+    ])
+    return { appointments: appointments.data.data, records: records.data.data }
+  })
 }
 
 watch(search, () => {
@@ -157,6 +184,59 @@ onMounted(load)
       </div>
     </form>
 
+    <section
+      v-if="historyPatient"
+      ref="historyPanel"
+      class="scroll-mt-4 rounded-card bg-surface p-4 shadow-card"
+      aria-labelledby="riwayat-pasien"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="riwayat-pasien" class="text-lg font-bold text-ink">
+          Riwayat · {{ historyPatient.full_name }}
+          <span class="text-sm font-normal text-mute">{{ historyPatient.medical_record_no }}</span>
+        </h2>
+        <BaseButton variant="ghost" size="sm" @click="historyPatient = null">Tutup</BaseButton>
+      </div>
+
+      <SkeletonBlock v-if="history.loading.value" :lines="4" />
+      <ErrorState
+        v-else-if="history.error.value"
+        :message="history.error.value"
+        @retry="openHistory(historyPatient)"
+      />
+      <ul v-else-if="historyItems.length" class="mt-3 divide-y divide-line">
+        <li v-for="item in historyItems" :key="item.appointment.id" class="py-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-bold text-ink">
+              {{ formatDateLong(item.appointment.slot_start) }} · {{ formatTime(item.appointment.slot_start) }} WITA
+            </p>
+            <StatusBadge :status="item.appointment.status" />
+          </div>
+          <p class="text-sm text-mute">
+            {{ item.appointment.doctor?.name ?? `Dokter #${item.appointment.doctor_id}` }}
+            <span v-if="item.appointment.reason">· Keluhan: {{ item.appointment.reason }}</span>
+          </p>
+          <template v-if="item.record">
+            <p class="text-sm text-mute">Diagnosis: {{ item.record.diagnosis }}</p>
+            <p class="text-sm text-mute">Tindakan: {{ item.record.treatment }}</p>
+          </template>
+          <BaseButton
+            v-else-if="item.appointment.status === 'COMPLETED'"
+            variant="ghost"
+            size="sm"
+            @click="router.push({ name: 'receptionist-medical-record', params: { appointmentId: item.appointment.id } })"
+          >
+            Isi rekam medis
+          </BaseButton>
+        </li>
+      </ul>
+      <EmptyState
+        v-else
+        title="Belum ada riwayat"
+        description="Janji temu dan rekam medis pasien ini akan muncul di sini."
+      />
+    </section>
+
     <BaseInput v-model="search" label="Cari pasien" placeholder="Nama, no. RM, atau telepon" />
 
     <SkeletonBlock v-if="patients.loading.value" :lines="6" />
@@ -175,7 +255,7 @@ onMounted(load)
       <template #cell-actions="{ value }">
         <div class="flex flex-wrap justify-end gap-1">
           <BaseButton variant="ghost" size="sm" :disabled="saving" @click="startEdit(value as Patient)">Ubah</BaseButton>
-          <BaseButton variant="ghost" size="sm" :disabled="saving" @click="openHistory(value as Patient)">Riwayat</BaseButton>
+          <BaseButton variant="ghost" size="sm" :disabled="saving || history.loading.value" @click="openHistory(value as Patient)">Riwayat</BaseButton>
         </div>
       </template>
     </DataTable>
@@ -186,28 +266,5 @@ onMounted(load)
       description="Ubah kata kunci atau daftarkan pasien baru."
     />
 
-    <section v-if="historyPatient" class="rounded-card bg-surface p-4 shadow-card">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-lg font-bold text-ink">Riwayat · {{ historyPatient.full_name }}</h2>
-        <BaseButton variant="ghost" size="sm" @click="historyPatient = null">Tutup</BaseButton>
-      </div>
-
-      <SkeletonBlock v-if="history.loading.value" :lines="4" />
-      <ErrorState
-        v-else-if="history.error.value"
-        :message="history.error.value"
-        @retry="openHistory(historyPatient)"
-      />
-      <ul v-else-if="history.data.value?.length" class="mt-3 divide-y divide-line">
-        <li v-for="item in history.data.value" :key="item.id" class="py-3">
-          <p class="text-sm font-bold text-ink">
-            {{ item.appointment ? formatDateLong(item.appointment.slot_start) : `Rekam #${item.id}` }}
-          </p>
-          <p class="text-sm text-mute">Diagnosis: {{ item.diagnosis }}</p>
-          <p class="text-sm text-mute">Tindakan: {{ item.treatment }}</p>
-        </li>
-      </ul>
-      <EmptyState v-else title="Belum ada rekam medis" description="Riwayat akan muncul setelah janji selesai dan dicatat." />
-    </section>
   </section>
 </template>

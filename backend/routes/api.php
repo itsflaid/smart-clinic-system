@@ -20,7 +20,7 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('auth')->group(function (): void {
         Route::post('register', [AuthController::class, 'register'])->name('api.v1.auth.register');
         Route::post('login', [AuthController::class, 'login'])
-            ->middleware('throttle:5,1')
+            ->middleware('throttle:login')
             ->name('api.v1.auth.login');
 
         Route::middleware('auth:sanctum')->group(function (): void {

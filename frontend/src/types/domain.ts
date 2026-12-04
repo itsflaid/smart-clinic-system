@@ -48,6 +48,7 @@ export interface Appointment {
   doctor_id: number
   patient_id: number
   booked_by: number
+  booked_by_role?: 'patient' | 'receptionist'
   slot_start: string
   slot_end: string
   status: AppointmentStatus
