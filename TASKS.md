@@ -136,3 +136,8 @@ _(kosong)_
   - Status: **selesai**. `AppointmentService::list/find/transition` eager-load `bookedBy`; `AppointmentResource` menambah `booked_by_role` (`patient|receptionist`) via `whenLoaded(bookedBy)` tanpa bocor data user lain. `ARCHITECTURE.md` §6 diperbarui dengan contoh respons GET appointment.
   - Frontend: `Appointment.booked_by_role?`; `dashboard.ts` menghitung `viaPatientToday/viaReceptionistToday` (tanpa yang dibatalkan) dan `sourceLabel()` null-safe; `ReceptionistHomeView` menampilkan hint sumber di kartu Janji hari ini serta label sumber di Janji mendatang dan kartu per dokter.
   - DoD: `composer test` 86 tes / 447 asersi hijau; `composer lint` bersih. Frontend `type-check`, `lint`, `test:unit -- --run` 75 tes, `build` hijau. Sanity `clinic:concurrency-test --requests=50 --scenario=both`: A 1x201 + 49x409 `SLOT_TAKEN`, B 1x201 + 1x409 `PATIENT_OVERLAP`, 0 5xx. Verifikasi manual Laragon: belum dijalankan di sesi ini.
+
+- [x] **T-091** (opsional) Login throttle per email + IP.
+  - Status: **selesai**. `AppServiceProvider` mendaftarkan limiter `login`: 5/menit per `email|IP` + 30/menit per IP. `POST /auth/login` memakai `throttle:login`; respons 429 tetap `TOO_MANY_REQUESTS`.
+  - Tes: test lama RoleAccessTest tidak diubah dan tetap lolos; tambah 2 test (akun berbeda di IP sama tidak saling blokir; rotasi 31 email dari 1 IP kena 429). `Cache::flush()` ditambah di `beforeEach` RoleAccessTest untuk isolasi limiter array cache.
+  - DoD: `composer test` 88 tes / 486 asersi hijau; `composer lint` bersih.
