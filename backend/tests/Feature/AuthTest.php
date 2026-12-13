@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 use App\Models\Patient;
 use App\Models\User;
+use App\Services\AuthService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
 
 uses(RefreshDatabase::class);
 
@@ -59,6 +61,18 @@ it('menolak registrasi dengan email yang sudah dipakai', function () {
         ->assertUnprocessable()
         ->assertJsonPath('code', 'VALIDATION_ERROR')
         ->assertJsonPath('errors.email.0', 'email sudah digunakan.');
+});
+
+it('menjawab email ganda dari database sebagai error validasi', function () {
+    $data = [
+        'name' => 'Ganda', 'email' => 'ganda@clinic.test', 'password' => 'password123',
+        'birth_date' => '2000-01-01', 'gender' => 'L', 'phone' => '0811',
+    ];
+
+    app(AuthService::class)->register($data);
+
+    expect(fn () => app(AuthService::class)->register($data))->toThrow(ValidationException::class);
+    $this->assertDatabaseCount('users', 1);
 });
 
 it('menolak registrasi dengan data tidak lengkap', function () {

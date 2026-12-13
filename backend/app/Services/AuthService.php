@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Enums\UserRole;
 use App\Models\Patient;
 use App\Models\User;
+use App\Support\DbErrors;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -24,24 +26,34 @@ class AuthService
      */
     public function register(array $data): User
     {
-        return DB::transaction(function () use ($data): User {
-            $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => $data['password'],
-                'role' => UserRole::Patient,
-            ]);
+        try {
+            return DB::transaction(function () use ($data): User {
+                $user = User::create([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'password' => $data['password'],
+                    'role' => UserRole::Patient,
+                ]);
 
-            $user->patient()->create([
-                'full_name' => $data['name'],
-                'birth_date' => $data['birth_date'],
-                'gender' => $data['gender'],
-                'phone' => $data['phone'],
-                'address' => $data['address'] ?? null,
-            ]);
+                $user->patient()->create([
+                    'full_name' => $data['name'],
+                    'birth_date' => $data['birth_date'],
+                    'gender' => $data['gender'],
+                    'phone' => $data['phone'],
+                    'address' => $data['address'] ?? null,
+                ]);
 
-            return $user->load('patient');
-        });
+                return $user->load('patient');
+            });
+        } catch (QueryException $e) {
+            if (! DbErrors::violates($e, 'users_email_unique')) {
+                throw $e;
+            }
+
+            throw ValidationException::withMessages([
+                'email' => __('validation.unique', ['attribute' => 'email']),
+            ]);
+        }
     }
 
     /**
