@@ -25,7 +25,7 @@ class DoctorController extends Controller
         $specialization = $request->query('specialization');
 
         return DoctorResource::collection(
-            $doctors->list(is_string($specialization) ? $specialization : null),
+            $doctors->list($request->user(), is_string($specialization) ? $specialization : null),
         );
     }
 

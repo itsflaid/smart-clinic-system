@@ -40,7 +40,7 @@ Konteks: UAS Vibe Coding, kerja individu, Tema 1. Paradigma 70/30: AI mengerjaka
 - **FR-03** Pasien hanya boleh mengakses data miliknya; resepsionis mengakses semua.
 
 ### Dokter & jadwal
-- **FR-10** Semua user terautentikasi melihat daftar dokter aktif (filter spesialisasi) dan detail dokter.
+- **FR-10** Semua user terautentikasi melihat daftar dokter (filter spesialisasi) dan detail dokter. Pasien hanya melihat dokter aktif; resepsionis juga melihat dokter nonaktif agar bisa diaktifkan kembali.
 - **FR-11** Resepsionis CRUD dokter (nonaktifkan, bukan hapus, jika sudah punya appointment).
 - **FR-12** Resepsionis mengatur jadwal mingguan dokter: blok jam per hari (ISO 1–7), boleh lebih dari satu blok per hari, tidak boleh overlap, jam selaras grid 30 menit.
 

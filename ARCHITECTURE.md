@@ -198,7 +198,7 @@ Request → Route → Middleware (auth:sanctum, role, throttle)
 | POST | `/auth/login` | publik | Throttle ketat |
 | POST | `/auth/logout` | auth | Cabut token |
 | GET | `/auth/me` | auth | User + profil |
-| GET | `/doctors` | auth | Filter `specialization` |
+| GET | `/doctors` | auth | Filter `specialization`; pasien hanya dokter aktif, resepsionis termasuk nonaktif |
 | GET | `/doctors/{id}` | auth | Detail + jadwal |
 | GET | `/doctors/{id}/slots?date=YYYY-MM-DD` | auth | Slot + `is_available` |
 | POST/PUT | `/doctors`, `/doctors/{id}` | receptionist | CRUD (nonaktifkan, bukan hapus) |

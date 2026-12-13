@@ -69,7 +69,9 @@ const selectedTime = computed(() =>
 function loadOptions(): Promise<unknown> {
   return Promise.all([
     patients.run(async () => (await clinicApi.patients()).data.data),
-    doctors.run(async () => (await clinicApi.doctors()).data.data),
+    doctors.run(async () =>
+      (await clinicApi.doctors()).data.data.filter((doctor) => doctor.is_active),
+    ),
   ])
 }
 
