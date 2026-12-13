@@ -1,6 +1,6 @@
 # ASSIGNMENT.md — Ketentuan Tugas (UAS Vibe Coding)
 
-> Disalin dari slide dosen **“Vibe Coding Final Project: Orchestrating the Future”** (Level Basic: Rekayasa Perangkat Lunak). Arsip aslinya: `docs/Final_Project_pptx.pdf`. Jika ada selisih, **slide asli yang berlaku**.
+> Disalin dari slide dosen **“Vibe Coding Final Project: Orchestrating the Future”** (Level Basic: Rekayasa Perangkat Lunak). Jika ada selisih, **slide asli yang berlaku**.
 
 ## 1. Aturan umum
 

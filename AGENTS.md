@@ -6,7 +6,7 @@ Smart Clinic System: reservasi klinik pratama (UAS Vibe Coding, Tema 1). Monorep
 
 1. `REQUIREMENTS.md` (apa) → `ARCHITECTURE.md` (bagaimana) → `RULES.md` (aturan keras, MUST/MUST NOT)
 2. `TASKS.md`: kerjakan **satu task** (`T-xxx`) per giliran, berurutan
-3. `DESIGN.md` sebelum menyentuh UI; `docs/PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
+3. `DESIGN.md` sebelum menyentuh UI; `PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
 
 Jika spesifikasi ambigu atau saling bertentangan: **berhenti dan tanya**, jangan mengarang.
 

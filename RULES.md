@@ -69,7 +69,7 @@
 ## 5. Keamanan
 
 - Password di-hash (default Laravel), tidak pernah dikembalikan di respons.
-- Rate limit: login 5/menit/IP, booking 30/menit/user.
+- Rate limit: login 5/menit per email+IP dan 30/menit per IP; booking 30/menit per user.
 - CORS hanya untuk origin klien yang dikonfigurasi di `.env`.
 - Tidak ada secret di repo; `.env` di `.gitignore`, sediakan `.env.example`.
 - Jangan log token, password, atau data rekam medis.

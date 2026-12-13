@@ -1,6 +1,6 @@
 # PRD.md — Smart Clinic System
 
-> Product Requirements Document: **apa dan mengapa** dari sisi produk. Detail fungsional ada di `../REQUIREMENTS.md`, teknis di `../ARCHITECTURE.md`, visual di `DESIGN.md`.
+> Product Requirements Document: **apa dan mengapa** dari sisi produk. Detail fungsional ada di `REQUIREMENTS.md`, teknis di `ARCHITECTURE.md`, visual di `DESIGN.md`.
 
 ## 1. Ringkasan
 
@@ -95,7 +95,7 @@ Fokus waktu: **alur booking pasien** dan **dashboard resepsionis** (80% isi demo
 
 ## 11. Rencana rilis
 
-Mengikuti fase di `../TASKS.md`: setup → database → auth → dokter/slot → **booking inti** → siklus janji → pasien/rekam medis → frontend → demo. Backend lebih dulu; frontend mengikuti `DESIGN.md`.
+Mengikuti fase di `TASKS.md`: setup → database → auth → dokter/slot → **booking inti** → siklus janji → pasien/rekam medis → frontend → demo. Backend lebih dulu; frontend mengikuti `DESIGN.md`.
 
 ## 12. Asumsi terbuka
 

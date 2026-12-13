@@ -1,7 +1,7 @@
 # REQUIREMENTS.md — Smart Clinic System
 
 > Sumber kebenaran untuk **apa** yang dibangun. Baca file ini sebelum menulis kode apa pun.
-> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `DESIGN.md` (UI/UX), `docs/PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
+> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `DESIGN.md` (UI/UX), `PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
 
 ## 1. Ringkasan
 
@@ -95,7 +95,7 @@ AC-01 s.d. AC-05 harus terbukti lewat tes otomatis dan skrip demo konkurensi (li
 
 - **NFR-01 Integritas:** jaminan BR-01/BR-02 berasal dari constraint database, bukan logika aplikasi.
 - **NFR-02 Ketersediaan:** transaksi booking pendek; tidak ada lock yang ditahan saat menunggu proses lain.
-- **NFR-03 Keamanan:** otorisasi per role + policy, validasi FormRequest, rate limiting login dan booking, CORS dibatasi ke origin klien, password di-hash, tidak ada SQL mentah dengan interpolasi.
+- **NFR-03 Keamanan:** otorisasi per role + policy, validasi FormRequest, rate limiting login (5/menit per email+IP dan 30/menit per IP) dan booking (30/menit per user), CORS dibatasi ke origin klien, password di-hash, tidak ada SQL mentah dengan interpolasi.
 - **NFR-04 Kinerja lokal:** p95 booking < 500 ms pada 50 request paralel di mesin dev.
 - **NFR-05 Konsistensi API:** format sukses dan error seragam (`ARCHITECTURE.md` §6).
 - **NFR-06 Kualitas:** Pint bersih, tes Pest hijau, tidak ada logika bisnis di controller.

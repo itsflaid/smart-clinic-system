@@ -42,27 +42,27 @@ Versi diverifikasi langsung dari registry npm, tag GitHub, dan dokumentasi resmi
 
 ```
 clinic/
-├── REQUIREMENTS.md  ARCHITECTURE.md  RULES.md  TASKS.md  AGENTS.md   # wajib di root (brief dosen)
-├── docs/                         # ASSIGNMENT.md, PRD.md, DESIGN.md, design-options.html, brief PDF, evidence/
+├── REQUIREMENTS.md  ARCHITECTURE.md  RULES.md  TASKS.md  AGENTS.md  PRD.md  DESIGN.md   # wajib di root
+├── docs/                         # ASSIGNMENT.md, evidence/
 ├── backend/                      # Laravel (API only)
 │   ├── app/
 │   │   ├── Enums/                # UserRole, AppointmentStatus
 │   │   ├── Exceptions/           # DomainException + SlotTaken, PatientOverlap, ...
 │   │   ├── Http/
 │   │   │   ├── Controllers/Api/V1/
-│   │   │   ├── Middleware/       # EnsureRole
+│   │   │   ├── Middleware/       # EnsureRole, TraceRequestTiming
 │   │   │   ├── Requests/         # FormRequest per endpoint tulis
 │   │   │   └── Resources/        # API Resource (bentuk respons)
 │   │   ├── Models/
 │   │   ├── Policies/
-│   │   ├── Services/             # BookingService, SlotService, AppointmentService
+│   │   ├── Services/             # Auth, Doctor, Patient, Slot, Booking, Appointment, MedicalRecord
 │   │   └── Support/DbErrors.php  # deteksi duplicate key
 │   ├── config/clinic.php
 │   ├── database/{migrations,factories,seeders}
 │   ├── routes/api.php
 │   └── tests/{Unit,Feature}
 └── frontend/                     # Vue SPA
-    └── src/{api,stores,router,views/{patient,receptionist},components,composables,types}
+    └── src/{api,stores,router,views/{patient,receptionist},components,composables,types,utils,__tests__}
 ```
 
 ## 4. Tier 3 — Database
@@ -195,7 +195,7 @@ Request → Route → Middleware (auth:sanctum, role, throttle)
 | Method | Path | Role | Keterangan |
 |---|---|---|---|
 | POST | `/auth/register` | publik | Registrasi pasien |
-| POST | `/auth/login` | publik | Throttle ketat |
+| POST | `/auth/login` | publik | 5/menit per email+IP, 30/menit per IP |
 | POST | `/auth/logout` | auth | Cabut token |
 | GET | `/auth/me` | auth | User + profil |
 | GET | `/doctors` | auth | Filter `specialization`; pasien hanya dokter aktif, resepsionis termasuk nonaktif |
@@ -333,7 +333,7 @@ Dua perubahan bersamaan tidak bisa sama-sama lolos karena syarat `status='BOOKED
 - Sanctum token berumur terbatas; hapus token saat logout.
 - `role` middleware di route + Policy di level objek; `patient_id` pasien selalu dari token.
 - FormRequest untuk setiap input; `$fillable` eksplisit; tidak ada `DB::raw` dengan interpolasi input.
-- CORS hanya mengizinkan origin klien Vue; rate limit: login 5/menit/IP, booking 30/menit/user.
+- CORS hanya mengizinkan origin klien Vue; rate limit: login 5/menit per email+IP dan 30/menit per IP, booking 30/menit per user.
 - Handler pusat menyembunyikan detail error internal (AC-09); jangan log token/password.
 
 ## 11. Konfigurasi `config/clinic.php`
