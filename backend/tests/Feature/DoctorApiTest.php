@@ -37,6 +37,16 @@ it('menampilkan hanya dokter aktif dan bisa difilter spesialisasi', function () 
         ->assertJsonPath('data.0.specialization', 'Gigi');
 });
 
+it('menampilkan dokter nonaktif ke resepsionis agar bisa diaktifkan lagi', function () {
+    Doctor::factory()->inactive()->create();
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+
+    $this->getJson('/api/v1/doctors')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.is_active', false);
+});
+
 it('menampilkan detail dokter beserta jadwalnya', function () {
     $doctor = Doctor::factory()->create(['specialization' => 'Anak']);
     $doctor->schedules()->create([

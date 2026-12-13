@@ -6,13 +6,13 @@ Smart Clinic System: reservasi klinik pratama (UAS Vibe Coding, Tema 1). Monorep
 
 1. `REQUIREMENTS.md` (apa) → `ARCHITECTURE.md` (bagaimana) → `RULES.md` (aturan keras, MUST/MUST NOT)
 2. `TASKS.md`: kerjakan **satu task** (`T-xxx`) per giliran, berurutan
-3. `DESIGN.md` sebelum menyentuh UI; `docs/PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
+3. `DESIGN.md` sebelum menyentuh UI; `PRD.md` dan `docs/ASSIGNMENT.md` untuk konteks produk dan ketentuan tugas
 
 Jika spesifikasi ambigu atau saling bertentangan: **berhenti dan tanya**, jangan mengarang.
 
 ## Stack (versi sudah diverifikasi 28 Nov 2026)
 
-- Backend: Laravel 13, **PHP ≥ 8.3**, MySQL 8 (InnoDB), Sanctum, Pest 4, Pint. API-only, tanpa Blade.
+- Backend: Laravel 13, **PHP ≥ 8.4.1**, MySQL 8 (InnoDB), Sanctum, Pest 4, Pint. API-only, tanpa Blade.
 - Frontend: Vue 3.5 (`<script setup lang="ts">`), Vite 8, TypeScript 6, Pinia, Vue Router 5, Tailwind 4, Vitest 5. Node ≥ 22.22.2.
 - Lingkungan: Laragon (Apache + MySQL). Tes konkurensi **wajib lewat Apache**, bukan `artisan serve`.
 

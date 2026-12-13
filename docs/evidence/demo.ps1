@@ -27,16 +27,22 @@ function Invoke-Api {
 
     $curlArgs = @('-s', '-X', $Method, '-H', "Host: $HostHeader", '-H', 'Accept: application/json')
     if ($Token) { $curlArgs += @('-H', "Authorization: Bearer $Token") }
-    if ($Body) {
-        $curlArgs += @('-H', 'Content-Type: application/json', '--data', ($Body | ConvertTo-Json -Compress))
-    }
 
     $tmp = [System.IO.Path]::GetTempFileName()
+    $bodyFile = $null
     try {
+        if ($Body) {
+            # PowerShell 5.1 merusak kutip di argumen native, jadi body lewat file.
+            $bodyFile = [System.IO.Path]::GetTempFileName()
+            [System.IO.File]::WriteAllText($bodyFile, ($Body | ConvertTo-Json -Compress))
+            $curlArgs += @('-H', 'Content-Type: application/json', '--data-binary', "@$bodyFile")
+        }
+
         $code = & curl.exe @curlArgs -o $tmp -w '%{http_code}' "$BaseUrl/$Path"
         $raw = Get-Content -LiteralPath $tmp -Raw -ErrorAction SilentlyContinue
     } finally {
         Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
+        if ($bodyFile) { Remove-Item -LiteralPath $bodyFile -ErrorAction SilentlyContinue }
     }
 
     $parsed = $null
@@ -109,7 +115,7 @@ if ($second.Body.data.id -ne $appointmentId) { throw 'Double-click menghasilkan 
 Write-Host 'OK: ID appointment sama -> idempoten.' -ForegroundColor Green
 
 # 4. Cancel vs complete --------------------------------------------------------
-$cancel = Invoke-Api -Method PATCH -Path "appointments/$appointmentId/cancel" -Token $staffToken -Body @{ reason = 'Demo cancel' }
+$cancel = Invoke-Api -Method PATCH -Path "appointments/$appointmentId/cancel" -Token $staffToken -Body @{ cancel_reason = 'Demo cancel' }
 Assert-Code 'Resepsionis membatalkan janji' $cancel @(200)
 
 $freed = Invoke-Api -Path "doctors/$($doctor.id)/slots?date=$slotDate" -Token $patientToken
@@ -126,7 +132,7 @@ Assert-Code 'Resepsionis menandai selesai' $completed @(200)
 if ($completed.Body.data.status -ne 'COMPLETED') { throw 'Status tidak berubah menjadi COMPLETED.' }
 
 $lateCancel = Invoke-Api -Method PATCH -Path "appointments/$secondId/cancel" -Token $staffToken
-Assert-Code 'Cancel janji selesai ditolak' $lateCancel @(422)
+Assert-Code 'Cancel janji selesai ditolak' $lateCancel @(409)
 if ($lateCancel.Body.code -ne 'INVALID_STATE_TRANSITION') { throw "Kode error tidak sesuai: $($lateCancel.Body.code)" }
 Write-Host 'OK: transisi status dijaga UPDATE ... WHERE status=BOOKED.' -ForegroundColor Green
 
@@ -135,7 +141,7 @@ $absoluteBackend = Resolve-Path -LiteralPath $BackendDir
 $artisan = Join-Path $absoluteBackend 'artisan'
 Push-Location $absoluteBackend
 try {
-    Write-Host "`n== Skenar A/B: 50 request serentak ==" -ForegroundColor Cyan
+    Write-Host "`n== Skenario A/B: 50 request serentak ==" -ForegroundColor Cyan
     $raceArgs = @(
         'clinic:concurrency-test', '--requests=50', '--scenario=both',
         "--host=$HostHeader", '--url=http://127.0.0.1/api/v1'

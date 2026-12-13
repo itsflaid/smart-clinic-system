@@ -81,6 +81,7 @@ class ConcurrencyTestCommand extends Command
 
         if (! $this->option('contrast')) {
             $run();
+            Doctor::whereIn('id', $this->demoDoctorIds)->update(['is_active' => false]);
 
             return self::SUCCESS;
         }
@@ -99,6 +100,7 @@ class ConcurrencyTestCommand extends Command
             $this->cleanupDemoAppointments();
             $this->restoreUniqueIndexes($dropped);
             $this->restoreForeignKeys($foreignKeys);
+            Doctor::whereIn('id', $this->demoDoctorIds)->update(['is_active' => false]);
         }
 
         return self::SUCCESS;
@@ -332,44 +334,54 @@ class ConcurrencyTestCommand extends Command
             ->count();
         $this->line("Baris aktif di DB untuk dokter ini: <info>{$active}</info>");
 
-        $this->reportOverlap($timings);
+        $this->reportTiming($responses, $timings);
 
         return [$responses, $timings];
     }
 
     /**
+     * @param  list<Response>  $responses
      * @param  array<int, array{sent: float, done: float}>  $timings
      */
-    private function reportOverlap(array $timings): void
+    private function reportTiming(array $responses, array $timings): void
     {
         if ($timings === []) {
             return;
         }
 
-        $overlapping = 0;
-        $ids = array_keys($timings);
+        $events = [];
 
-        foreach ($ids as $i) {
-            foreach ($ids as $j) {
-                if ($i >= $j) {
-                    continue;
-                }
+        foreach ($responses as $response) {
+            $start = (float) $response->header('X-Trace-Start');
+            $end = (float) $response->header('X-Trace-End');
 
-                if ($timings[$i]['sent'] < $timings[$j]['done']
-                    && $timings[$j]['sent'] < $timings[$i]['done']) {
-                    $overlapping++;
-
-                    break;
-                }
+            if ($start > 0 && $end > 0) {
+                $events[] = [$start, 1];
+                $events[] = [$end, -1];
             }
         }
 
-        $firstSent = min(array_column($timings, 'sent'));
-        $lastDone = max(array_column($timings, 'done'));
-        $wallMs = round(($lastDone - $firstSent) * 1000, 1);
+        usort($events, static fn (array $a, array $b): int => $a <=> $b);
 
-        $this->line("Waktu pengiriman saling tumpang tindih: <info>{$overlapping}/".count($timings).'</info> request');
-        $this->line("Total waktu tempuh (paralel): <info>{$wallMs} ms</info>");
+        $running = 0;
+        $peak = 0;
+
+        foreach ($events as [, $delta]) {
+            $running += $delta;
+            $peak = max($peak, $running);
+        }
+
+        $latencies = array_values(array_map(
+            static fn (array $timing): float => ($timing['done'] - $timing['sent']) * 1000,
+            $timings,
+        ));
+        sort($latencies);
+        $p95 = $latencies[(int) ceil(0.95 * count($latencies)) - 1];
+        $wall = max(array_column($timings, 'done')) - min(array_column($timings, 'sent'));
+
+        $this->line("Puncak request diproses bersamaan di server: <info>{$peak}</info>");
+        $this->line('Latensi p95: <info>'.round($p95, 1).' ms</info>');
+        $this->line('Total waktu: <info>'.round($wall * 1000, 1).' ms</info>');
     }
 
     private function makeDoctor(string $label): Doctor

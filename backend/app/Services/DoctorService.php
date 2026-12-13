@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\UserRole;
 use App\Models\Doctor;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -13,10 +15,10 @@ class DoctorService
     /**
      * @return Collection<int, Doctor>
      */
-    public function list(?string $specialization): Collection
+    public function list(User $actor, ?string $specialization): Collection
     {
         return Doctor::query()
-            ->where('is_active', true)
+            ->when($actor->role !== UserRole::Receptionist, fn ($query) => $query->where('is_active', true))
             ->when($specialization !== null && $specialization !== '', function ($query) use ($specialization): void {
                 $query->where('specialization', $specialization);
             })

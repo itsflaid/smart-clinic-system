@@ -12,7 +12,7 @@ Backend adalah *layered monolith* satu aplikasi, bukan microservices.
 
 | Komponen | Versi / catatan |
 |---|---|
-| PHP | ≥ 8.3 (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`) |
+| PHP | ≥ 8.4.1 (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`) |
 | Composer | terpasang di PATH |
 | MySQL | 8 disarankan; lingkungan lokal terverifikasi di MySQL 5.7.33 (Laragon) |
 | Node | ≥ 22.22.2 + npm 10 |
@@ -123,7 +123,7 @@ Task hanya ditandai selesai bila lint, type-check, tes, dan build hijau.
   pasien yang sama di slot yang sama bersifat idempoten (`200` dengan ID yang
   sama); pasien lain mendapat `409 SLOT_TAKEN` / `PATIENT_OVERLAP`.
 - `patient_id` untuk role pasien selalu diambil dari token, bukan dari body.
-- Rate limit: login `5/menit/IP`, booking `30/menit/user`.
+- Rate limit: login `5/menit` per email+IP dan `30/menit` per IP; booking `30/menit` per user.
 - Semua error API memakai envelope seragam; error tak terduga menjadi `500`
   generik tanpa SQL/stack trace.
 
@@ -153,8 +153,9 @@ Bukti dan angka hasil uji ada di `docs/evidence/README.md`.
 | `DESIGN.md` | satu sumber token visual dan komponen UI |
 | `RULES.md` | aturan keras pengembangan (MUST / MUST NOT) |
 | `TASKS.md` | daftar task beserta statusnya |
-| `docs/PRD.md`, `docs/ASSIGNMENT.md` | konteks produk dan ketentuan tugas |
-| `docs/evidence/` | bukti konkurensi dan skrip demo |
+| `PRD.md`, `docs/ASSIGNMENT.md` | konteks produk dan ketentuan tugas |
+| `docs/VERIFICATION.md` | hasil verifikasi audit UAS (LOLOS / GAGAL / BELUM DIUJI) |
+| `docs/evidence/` | bukti konkurensi, skrip demo, skrip serangan manual |
 
 ## Git
 

@@ -171,6 +171,27 @@ it('mengembalikan SLOT_TOO_SOON ketika kurang dari 60 menit', function () {
         ->assertJsonPath('code', 'SLOT_TOO_SOON');
 });
 
+it('menolak waktu yang sama walau dikirim dengan offset berbeda', function () {
+    $doctor = bookingDoctor();
+
+    Sanctum::actingAs(Patient::factory()->create()->user);
+    $this->postJson('/api/v1/appointments', bookingPayload($doctor, null, [
+        'slot_start' => '2026-12-07T08:00:00+08:00',
+    ]))->assertCreated();
+
+    foreach (['2026-12-07T00:00:00Z', '2026-12-07T09:00:00+09:00'] as $sameMoment) {
+        Sanctum::actingAs(Patient::factory()->create()->user);
+        $this->postJson('/api/v1/appointments', bookingPayload($doctor, null, [
+            'slot_start' => $sameMoment,
+        ]))
+            ->assertConflict()
+            ->assertJsonPath('code', 'SLOT_TAKEN');
+    }
+
+    $this->assertDatabaseCount('appointments', 1);
+    $this->assertDatabaseHas('appointments', ['slot_start' => '2026-12-07 00:00:00']);
+});
+
 it('mewajibkan patient_id untuk resepsionis', function () {
     $patient = Patient::factory()->create();
     $doctor = bookingDoctor();

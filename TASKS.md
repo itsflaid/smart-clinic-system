@@ -141,3 +141,25 @@ _(kosong)_
   - Status: **selesai**. `AppServiceProvider` mendaftarkan limiter `login`: 5/menit per `email|IP` + 30/menit per IP. `POST /auth/login` memakai `throttle:login`; respons 429 tetap `TOO_MANY_REQUESTS`.
   - Tes: test lama RoleAccessTest tidak diubah dan tetap lolos; tambah 2 test (akun berbeda di IP sama tidak saling blokir; rotasi 31 email dari 1 IP kena 429). `Cache::flush()` ditambah di `beforeEach` RoleAccessTest untuk isolasi limiter array cache.
   - DoD: `composer test` 88 tes / 486 asersi hijau; `composer lint` bersih.
+
+### Fase 10 — Audit UAS
+
+- [x] **T-100** Normalisasi `slot_start` ke UTC sebelum insert dan filter tanggal eksklusif.
+  - Status: **selesai**. `BookingService::book()` mengonversi ke UTC; `AppointmentService::list()` memakai `>= start` dan `< start+1 hari`. Tes offset (`+08:00`, `Z`, `+09:00`) di `BookingFlowTest`; data `clinic` diperiksa, tidak ada baris aktif di luar jadwal dokter.
+  - DoD: tes baru merah sebelum perbaikan, hijau sesudahnya; `composer test` 89 tes hijau, Pint bersih.
+- [x] **T-101** Perbaiki `docs/evidence/demo.ps1`.
+  - Status: **selesai**. Body dikirim lewat file (PowerShell 5.1), `cancel_reason`, cancel setelah `COMPLETED` mengharapkan `409`, typo `Skenario`.
+  - DoD: dijalankan penuh dua kali berturut-turut lewat `powershell`, keduanya selesai tanpa error.
+- [x] **T-102** Dokter nonaktif terlihat oleh resepsionis.
+  - Status: **selesai**. Filter `is_active` hanya untuk non-resepsionis; pilihan booking resepsionis tetap menyaring dokter aktif di klien. Tes baru di `DoctorApiTest`; FR-10 dan kontrak `GET /doctors` diperbarui.
+  - DoD: tes baru merah sebelum perbaikan, hijau sesudahnya; Pint dan type-check bersih.
+- [x] **T-103** Bukti konkurensi diukur di sisi server.
+  - Status: **selesai**. `TraceRequestTiming` menambahkan `X-Trace-Start/End`; `reportTiming()` menghitung puncak paralel dan p95. Dokter demo dinonaktifkan setelah run. Bukti diregenerasi: A `201=1`, `409=49`, baris aktif 1, puncak 34; kontras 20/2 baris; index dan FK pulih.
+  - DoD: bukti memakai header server, bukan waktu kirim klien. NFR-04 p95 1329 ms masih > 500 ms dan dilaporkan, target tidak diubah.
+- [x] **T-104** Registrasi ganda dari database menjadi error validasi.
+  - Status: **selesai**. `AuthService::register()` menangkap `QueryException` di luar transaksi dan memetakan `users_email_unique` ke `ValidationException`.
+  - DoD: tes baru merah sebelum perbaikan, hijau sesudahnya; `assertDatabaseCount('users', 1)`.
+- [x] **T-105** Syarat minimum PHP disamakan dengan lockfile.
+  - Status: **selesai**. `composer.json` → `^8.4.1`; `composer update --lock` hanya mengubah `content-hash` dan `platform`; README, AGENTS, dan ARCHITECTURE diperbarui, termasuk alasan Pest 4.
+- [x] **T-106** Sinkronisasi dokumen.
+  - Status: **selesai**. Rujukan `PRD.md` di root diperbaiki (termasuk path relatif di dalamnya), pohon repo `ARCHITECTURE.md` §3 disesuaikan, rate limit login diseragamkan (5/menit per email+IP, 30/menit per IP), rujukan `Final_Project_pptx.pdf` yang tidak ada dihapus.

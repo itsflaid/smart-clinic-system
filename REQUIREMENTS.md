@@ -1,7 +1,7 @@
 # REQUIREMENTS.md — Smart Clinic System
 
 > Sumber kebenaran untuk **apa** yang dibangun. Baca file ini sebelum menulis kode apa pun.
-> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `DESIGN.md` (UI/UX), `docs/PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
+> Dokumen terkait: `ARCHITECTURE.md` (bagaimana), `RULES.md` (aturan main), `TASKS.md` (urutan kerja), `AGENTS.md` (panduan agen), `DESIGN.md` (UI/UX), `PRD.md` (produk), `docs/ASSIGNMENT.md` (ketentuan tugas).
 
 ## 1. Ringkasan
 
@@ -40,7 +40,7 @@ Konteks: UAS Vibe Coding, kerja individu, Tema 1. Paradigma 70/30: AI mengerjaka
 - **FR-03** Pasien hanya boleh mengakses data miliknya; resepsionis mengakses semua.
 
 ### Dokter & jadwal
-- **FR-10** Semua user terautentikasi melihat daftar dokter aktif (filter spesialisasi) dan detail dokter.
+- **FR-10** Semua user terautentikasi melihat daftar dokter (filter spesialisasi) dan detail dokter. Pasien hanya melihat dokter aktif; resepsionis juga melihat dokter nonaktif agar bisa diaktifkan kembali.
 - **FR-11** Resepsionis CRUD dokter (nonaktifkan, bukan hapus, jika sudah punya appointment).
 - **FR-12** Resepsionis mengatur jadwal mingguan dokter: blok jam per hari (ISO 1–7), boleh lebih dari satu blok per hari, tidak boleh overlap, jam selaras grid 30 menit.
 
@@ -95,7 +95,7 @@ AC-01 s.d. AC-05 harus terbukti lewat tes otomatis dan skrip demo konkurensi (li
 
 - **NFR-01 Integritas:** jaminan BR-01/BR-02 berasal dari constraint database, bukan logika aplikasi.
 - **NFR-02 Ketersediaan:** transaksi booking pendek; tidak ada lock yang ditahan saat menunggu proses lain.
-- **NFR-03 Keamanan:** otorisasi per role + policy, validasi FormRequest, rate limiting login dan booking, CORS dibatasi ke origin klien, password di-hash, tidak ada SQL mentah dengan interpolasi.
+- **NFR-03 Keamanan:** otorisasi per role + policy, validasi FormRequest, rate limiting login (5/menit per email+IP dan 30/menit per IP) dan booking (30/menit per user), CORS dibatasi ke origin klien, password di-hash, tidak ada SQL mentah dengan interpolasi.
 - **NFR-04 Kinerja lokal:** p95 booking < 500 ms pada 50 request paralel di mesin dev.
 - **NFR-05 Konsistensi API:** format sukses dan error seragam (`ARCHITECTURE.md` §6).
 - **NFR-06 Kualitas:** Pint bersih, tes Pest hijau, tidak ada logika bisnis di controller.
