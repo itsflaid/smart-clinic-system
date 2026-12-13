@@ -12,7 +12,7 @@ Jika spesifikasi ambigu atau saling bertentangan: **berhenti dan tanya**, jangan
 
 ## Stack (versi sudah diverifikasi 28 Nov 2026)
 
-- Backend: Laravel 13, **PHP ≥ 8.3**, MySQL 8 (InnoDB), Sanctum, Pest 4, Pint. API-only, tanpa Blade.
+- Backend: Laravel 13, **PHP ≥ 8.4.1**, MySQL 8 (InnoDB), Sanctum, Pest 4, Pint. API-only, tanpa Blade.
 - Frontend: Vue 3.5 (`<script setup lang="ts">`), Vite 8, TypeScript 6, Pinia, Vue Router 5, Tailwind 4, Vitest 5. Node ≥ 22.22.2.
 - Lingkungan: Laragon (Apache + MySQL). Tes konkurensi **wajib lewat Apache**, bukan `artisan serve`.
 

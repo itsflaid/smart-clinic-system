@@ -12,7 +12,7 @@ Backend adalah *layered monolith* satu aplikasi, bukan microservices.
 
 | Komponen | Versi / catatan |
 |---|---|
-| PHP | ≥ 8.3 (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`) |
+| PHP | ≥ 8.4.1 (dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`) |
 | Composer | terpasang di PATH |
 | MySQL | 8 disarankan; lingkungan lokal terverifikasi di MySQL 5.7.33 (Laragon) |
 | Node | ≥ 22.22.2 + npm 10 |

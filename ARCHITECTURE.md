@@ -31,12 +31,12 @@ flowchart LR
 
 Versi diverifikasi langsung dari registry npm, tag GitHub, dan dokumentasi resmi pada **28 Nov 2026**.
 
-- **Backend:** Laravel **13** (skeleton resmi v13.11.0; `laravel/framework ^13.44`, rilis terbaru saat itu 13.44.1), **PHP ≥ 8.3** (didukung sampai 8.5), Sanctum `^4.5`, Pest `^4.7` + `pest-plugin-laravel ^4.1`, Laravel Pint.
-  - Pest 5 sudah rilis tetapi mewajibkan PHP 8.4 + PHPUnit 13; Pest 4 dipilih agar jalan di PHP 8.3 (minimum Laravel 13).
+- **Backend:** Laravel **13** (skeleton resmi v13.11.0; `laravel/framework ^13.44`, rilis terbaru saat itu 13.44.1), **PHP ≥ 8.4.1** (didukung sampai 8.5), Sanctum `^4.5`, Pest `^4.7` + `pest-plugin-laravel ^4.1`, Laravel Pint.
+  - Pest 5 sudah rilis tetapi mewajibkan PHPUnit 13; Pest 4 dipilih agar tetap memakai PHPUnit 12 yang sudah dipakai seluruh tes. Dependensi Symfony di lockfile sendiri menuntut PHP ≥ 8.4.1, jadi versi minimum proyek disamakan.
 - **Database:** MySQL 8+ engine **InnoDB** (Laragon). Tes DB memakai MySQL `clinic_testing`, bukan SQLite (generated column + InnoDB).
 - **Frontend:** Vue **3.5.46**, Vite **8.4**, TypeScript **6.0**, Pinia **4.1**, Vue Router **5.5**, Tailwind CSS **4.3**, axios 1.21, Vitest **5.1** (+ jsdom 31), ESLint 10 + Oxlint 1.95, Prettier 3.10, `@fontsource-variable/nunito`, `lucide-vue-next` 1.0. Dibuat dari `create-vue` 3.24 lalu seluruh dependensi dinaikkan ke versi terbaru yang kompatibel.
   - TypeScript 7.0 sudah rilis tetapi **belum dipakai**: `typescript-eslint` (8.74) baru mendukung TypeScript `< 6.1`. Naikkan setelah toolchain mendukung.
-- **Lingkungan:** Laragon (Apache + MySQL) dengan **PHP 8.3 atau lebih baru** dipilih di Laragon; Node **≥ 22.22.2** (atau ≥ 24.15). Frontend dipasang dengan `npm ci` (lockfile disertakan; `npm install` polos di npm 10.9.x bisa gagal, lihat TASKS T-070).
+- **Lingkungan:** Laragon (Apache + MySQL) dengan **PHP 8.4.1 atau lebih baru** dipilih di Laragon; Node **≥ 22.22.2** (atau ≥ 24.15). Frontend dipasang dengan `npm ci` (lockfile disertakan; `npm install` polos di npm 10.9.x bisa gagal, lihat TASKS T-070).
 
 ## 3. Struktur Repo
 
