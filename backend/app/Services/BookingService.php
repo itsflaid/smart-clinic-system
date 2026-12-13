@@ -58,6 +58,9 @@ class BookingService
         User $actor,
         ?string $reason,
     ): array {
+        // Unique index membandingkan DATETIME mentah, jadi semua offset harus UTC dulu.
+        $slotStart = $slotStart->utc();
+
         // Pra-validasi tanpa lock; bukan jaminan integritas.
         $this->slots->assertBookable($doctor, $slotStart);
 

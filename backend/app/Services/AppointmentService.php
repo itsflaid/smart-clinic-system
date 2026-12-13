@@ -45,7 +45,8 @@ class AppointmentService
                 (string) config('clinic.timezone'),
             )->startOfDay()->utc();
 
-            $query->whereBetween('slot_start', [$start, $start->addDay()]);
+            $query->where('slot_start', '>=', $start)
+                ->where('slot_start', '<', $start->addDay());
         }
 
         if (! empty($filters['doctor_id'])) {
