@@ -43,7 +43,7 @@ Versi diverifikasi langsung dari registry npm, tag GitHub, dan dokumentasi resmi
 ```
 clinic/
 ├── REQUIREMENTS.md  ARCHITECTURE.md  RULES.md  TASKS.md  AGENTS.md  PRD.md  DESIGN.md   # wajib di root
-├── docs/                         # ASSIGNMENT.md, evidence/
+├── docs/                         # ASSIGNMENT.md, VERIFICATION.md, evidence/
 ├── backend/                      # Laravel (API only)
 │   ├── app/
 │   │   ├── Enums/                # UserRole, AppointmentStatus

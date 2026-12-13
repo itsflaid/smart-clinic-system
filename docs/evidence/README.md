@@ -5,7 +5,7 @@ dijaga oleh **unique index database**, bukan pengecekan aplikasi.
 
 ## Lingkungan
 
-- API diserve through **Apache Laragon** (bukan `php artisan serve`, karena
+- API disajikan lewat **Apache Laragon** (bukan `php artisan serve`, karena
   built-in server PHP memproses satu request per proses).
 - Virtual host: `clinic-api.test`, document root `backend/public`.
 - Karena file `hosts` Windows tidak bisa diubah dari sesi ini, request dikirim

@@ -154,7 +154,8 @@ Bukti dan angka hasil uji ada di `docs/evidence/README.md`.
 | `RULES.md` | aturan keras pengembangan (MUST / MUST NOT) |
 | `TASKS.md` | daftar task beserta statusnya |
 | `PRD.md`, `docs/ASSIGNMENT.md` | konteks produk dan ketentuan tugas |
-| `docs/evidence/` | bukti konkurensi dan skrip demo |
+| `docs/VERIFICATION.md` | hasil verifikasi audit UAS (LOLOS / GAGAL / BELUM DIUJI) |
+| `docs/evidence/` | bukti konkurensi, skrip demo, skrip serangan manual |
 
 ## Git
 
