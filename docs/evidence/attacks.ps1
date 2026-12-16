@@ -79,13 +79,22 @@ function LocalIsoToUtc {
 
 $staffToken = Login 'resepsionis@clinic.test'
 
+# Semua tanggal dihitung dari hari ini (WITA) supaya skrip tidak kedaluwarsa.
+$today = [datetimeoffset]::UtcNow.ToOffset([timespan]::FromHours(8)).Date
+$day = $today.AddDays(1).ToString('yyyy-MM-dd')
+$pastDay = $today.AddDays(-1).ToString('yyyy-MM-dd')
+$farDay = $today.AddDays(45).ToString('yyyy-MM-dd')
+$isoDay = [int]$today.AddDays(1).DayOfWeek
+if ($isoDay -eq 0) { $isoDay = 7 }
+$otherDay = ($isoDay % 7) + 1
+
 # Dokter uji: semua hari 00:00-23:30 agar skenario bisa memakai tanggal berapa pun.
 $doctor = Invoke-Api -Method POST -Path 'doctors' -Token $staffToken -Body @{ name = "dr. Uji Serang $(Get-Date -Format 'HHmmss')"; specialization = 'Umum' }
 Check 'Buat dokter uji' $doctor @(201)
 $doctorId = $doctor.Body.data.id
 $schedules = @()
-foreach ($day in 1..7) {
-    $schedules += @{ day_of_week = $day; start_time = '00:00'; end_time = '23:30' }
+foreach ($dow in 1..7) {
+    $schedules += @{ day_of_week = $dow; start_time = '00:00'; end_time = '23:30' }
 }
 $sched = Invoke-Api -Method PUT -Path "doctors/$doctorId/schedules" -Token $staffToken -Body @{ schedules = $schedules }
 Check 'Pasang jadwal dokter uji (7 hari)' $sched @(200)
@@ -99,7 +108,7 @@ $pD = Register-Patient 'D'
 $pE = Register-Patient 'E'
 
 # --- 1. Offset berbeda untuk momen yang sama ---
-$same1 = [datetimeoffset]::Parse('2026-12-14T02:00:00Z')
+$same1 = [datetimeoffset]::Parse("${day}T02:00:00Z")
 $variants = @(
     $same1.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
     $same1.ToOffset([timespan]::FromHours(8)).ToString("yyyy-MM-dd'T'HH:mm:sszzz"),
@@ -118,14 +127,14 @@ for ($i = 1; $i -lt 4; $i++) {
 # --- 2. slot_start tidak valid ---
 Write-Host "`n-- slot_start tidak valid --"
 Check 'slot_start sampah' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = 'bukan-waktu' }) @(422) 'VALIDATION_ERROR'
-Check 'menit di luar grid (10:15 WITA)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T10:15:00+08:00' }) @(422) 'SLOT_INVALID'
-Check 'ada detik (02:00:30Z)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T02:00:30Z' }) @(422) 'SLOT_INVALID'
-Check 'masa lalu (2026-12-12 09:00 WITA)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-12T09:00:00+08:00' }) @(422) 'SLOT_IN_PAST'
-Check 'lebih dari 30 hari' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2027-02-01T10:00:00+08:00' }) @(422) 'SLOT_TOO_FAR'
+Check 'menit di luar grid (10:15 WITA)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T10:15:00+08:00" }) @(422) 'SLOT_INVALID'
+Check 'ada detik (02:00:30Z)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T02:00:30Z" }) @(422) 'SLOT_INVALID'
+Check 'masa lalu (kemarin 09:00 WITA)' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${pastDay}T09:00:00+08:00" }) @(422) 'SLOT_IN_PAST'
+Check 'lebih dari 30 hari' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${farDay}T10:00:00+08:00" }) @(422) 'SLOT_TOO_FAR'
 
 # --- 3. Akses lintas pasien ---
 Write-Host "`n-- Akses lintas pasien --"
-$apA = Invoke-Api -Method POST -Path 'appointments' -Token $pA.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T11:00:00+08:00'; reason = 'milik A' }
+$apA = Invoke-Api -Method POST -Path 'appointments' -Token $pA.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T11:00:00+08:00"; reason = 'milik A' }
 Check 'A booking 11:00 WITA' $apA @(201)
 $apAId = $apA.Body.data.id
 Check 'B baca appointment A' (Invoke-Api -Path "appointments/$apAId" -Token $pB.Token) @(403, 404)
@@ -137,7 +146,7 @@ Check 'Daftar janji B tidak memuat janji A' ([pscustomobject]@{ Code = $(if ($le
 
 # --- 4. patient_id dari body diabaikan; pasien memanggil endpoint resepsionis ---
 Write-Host "`n-- Penyamaran patient_id dan role --"
-$spoof = Invoke-Api -Method POST -Path 'appointments' -Token $pC.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T13:00:00+08:00'; patient_id = $pB.PatientId; reason = 'spoof' }
+$spoof = Invoke-Api -Method POST -Path 'appointments' -Token $pC.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T13:00:00+08:00"; patient_id = $pB.PatientId; reason = 'spoof' }
 Check 'C kirim patient_id B diabaikan' $spoof @(201)
 if ($spoof.Body.data.patient_id -eq $pC.PatientId) { Write-Host 'PASS  patient_id tersimpan milik C' } else { $script:failures++; Write-Host "FAIL  patient_id tersimpan $($spoof.Body.data.patient_id), bukan $($pC.PatientId)" -ForegroundColor Red }
 Check 'Pasien GET /patients' (Invoke-Api -Path 'patients' -Token $pC.Token) @(403) 'FORBIDDEN'
@@ -148,9 +157,8 @@ Check 'Pasien tandai selesai janji A' (Invoke-Api -Method PATCH -Path "appointme
 Write-Host "`n-- Jendela pembatalan (< 2 jam) --"
 $nowLocal = [datetimeoffset]::Now.ToOffset([timespan]::FromHours(8))
 $slotLocal = $nowLocal.AddMinutes(70)
-$minute = if ($slotLocal.Minute -lt 30) { 30 } else { 0 }
-$hour = if ($slotLocal.Minute -lt 30) { $slotLocal.Hour } else { ($slotLocal.Hour + 1) % 24 }
-$slotText = ('{0:yyyy-MM-dd}T{1:D2}:{2:D2}:00+08:00' -f $slotLocal, $hour, $minute)
+$rounded = [math]::Ceiling($slotLocal.TimeOfDay.TotalMinutes / 30) * 30
+$slotText = '{0:yyyy-MM-ddTHH:mm}:00+08:00' -f $slotLocal.Date.AddMinutes($rounded)
 Write-Host "      now=$($nowLocal.ToString('HH:mm')) slot=$slotText"
 $late = Invoke-Api -Method POST -Path 'appointments' -Token $pA.Token -Body @{ doctor_id = $doctorId; slot_start = $slotText; reason = 'jendela' }
 Check 'A booking slot < 2 jam lagi' $late @(200, 201)
@@ -174,21 +182,21 @@ Check 'Resepsionis masih melihat dokter nonaktif' ([pscustomobject]@{ Code = $(i
 $patList = Invoke-Api -Path 'doctors' -Token $pA.Token
 $hidden = @($patList.Body.data | Where-Object { $_.id -eq $doctorId }).Count
 Check 'Pasien tidak melihat dokter nonaktif' ([pscustomobject]@{ Code = $(if ($hidden -eq 0) { 200 } else { 500 }); Body = @{ code = '-' } }) @(200)
-Check 'Booking dokter nonaktif ditolak' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T14:00:00+08:00' }) @(422) 'SLOT_INVALID'
+Check 'Booking dokter nonaktif ditolak' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T14:00:00+08:00" }) @(422) 'SLOT_INVALID'
 Check 'Aktifkan lagi dokter uji' (Invoke-Api -Method PUT -Path "doctors/$doctorId" -Token $staffToken -Body @{ is_active = $true }) @(200)
 
 # --- 8. Ganti jadwal dokter yang sudah punya booking ---
 Write-Host "`n-- Ganti jadwal saat sudah ada booking --"
 $keepId = $apAId
-$change = Invoke-Api -Method PUT -Path "doctors/$doctorId/schedules" -Token $staffToken -Body @{ schedules = @(@{ day_of_week = 7; start_time = '00:00'; end_time = '23:30' }) }
-Check 'Ganti jadwal jadi hari Minggu saja' $change @(200)
+$change = Invoke-Api -Method PUT -Path "doctors/$doctorId/schedules" -Token $staffToken -Body @{ schedules = @(@{ day_of_week = $otherDay; start_time = '00:00'; end_time = '23:30' }) }
+Check 'Ganti jadwal ke hari lain saja' $change @(200)
 $kept = Invoke-Api -Path "appointments/$keepId" -Token $pA.Token
 Check 'Booking lama tetap ada' $kept @(200)
 if ($kept.Body.data.status -eq 'BOOKED') { Write-Host 'PASS  status booking lama tetap BOOKED' } else { $script:failures++; Write-Host "FAIL  status berubah: $($kept.Body.data.status)" -ForegroundColor Red }
-$slots = Invoke-Api -Path "doctors/$doctorId/slots?date=2026-12-14" -Token $pA.Token
-$slotAt = @($slots.Body.data.slots | Where-Object { $_.start -eq '2026-12-14T03:00:00+00:00' }).Count
+$slots = Invoke-Api -Path "doctors/$doctorId/slots?date=$day" -Token $pA.Token
+$slotAt = @($slots.Body.data.slots | Where-Object { $_.start -eq "${day}T03:00:00+00:00" }).Count
 Check 'Slot 11:00 hilang dari jadwal baru' ([pscustomobject]@{ Code = $(if ($slotAt -eq 0) { 200 } else { 500 }); Body = @{ code = '-' } }) @(200)
-Check 'Booking baru di slot lama ditolak' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = '2026-12-14T11:00:00+08:00' }) @(422) 'SLOT_INVALID'
+Check 'Booking baru di slot lama ditolak' (Invoke-Api -Method POST -Path 'appointments' -Token $pB.Token -Body @{ doctor_id = $doctorId; slot_start = "${day}T11:00:00+08:00" }) @(422) 'SLOT_INVALID'
 
 # Bersihkan: nonaktifkan dokter uji.
 Invoke-Api -Method PUT -Path "doctors/$doctorId" -Token $staffToken -Body @{ is_active = $false } | Out-Null
