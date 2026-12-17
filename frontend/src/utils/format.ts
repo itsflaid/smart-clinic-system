@@ -17,7 +17,7 @@ const MONTH_NAMES = [
   'Desember',
 ]
 const MONTH_SHORT = MONTH_NAMES.map((month) => month.slice(0, 3))
-const WEEKDAY_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab']
+const WEEKDAY_SHORT = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 
 export interface ClinicDay {
   date: string
