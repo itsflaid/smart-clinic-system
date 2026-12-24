@@ -62,10 +62,9 @@ Konteks: UAS Vibe Coding, kerja individu, Tema 1. Paradigma 70/30: AI mengerjaka
 - **FR-44** Daftar appointment: pasien melihat miliknya; resepsionis melihat semua dengan filter tanggal, dokter, status, pasien.
 
 - **FR-45** Tiap janji punya kode tampilan `JT-000000` yang diturunkan dari id (tanpa kolom baru) untuk membedakan janji antar pasien maupun riwayat satu pasien.
-
 - **FR-46** Resepsionis melihat laporan harian, mingguan (Senin-Minggu), dan bulanan: total per status dan dokter, sumber booking, pasien baru, dan daftar janji; bisa diunduh CSV atau dicetak. Diagnosis tidak ikut.
-
 - **FR-47** Resepsionis mencetak resume satu kunjungan (identitas pasien, dokter, dan isi rekam medis) untuk diserahkan ke pasien.
+- **FR-48** Resepsionis menjadwal ulang janji `BOOKED` (dokter dan/atau slot). Aturan slot dan anti-bentrok sama dengan booking; kode janji tidak berubah.
 
 ### Pasien & rekam medis
 - **FR-50** Resepsionis CRUD data pasien dan mencari (nama, no. RM, telepon). Pasien melihat/mengubah profil sendiri.

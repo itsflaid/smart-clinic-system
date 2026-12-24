@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client'
 import { clinicApi } from '@/api/clinic'
+import ReschedulePanel from '@/components/ReschedulePanel.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
@@ -29,6 +30,7 @@ const search = ref('')
 const busyId = ref<number | null>(null)
 const actionError = ref<string | null>(null)
 const cancelTarget = ref<Appointment | null>(null)
+const rescheduleTarget = ref<Appointment | null>(null)
 
 const columns: DataTableColumn[] = [
   { key: 'code', label: 'Kode' },
@@ -111,6 +113,11 @@ async function changeStatus(
   }
 }
 
+function afterReschedule(): void {
+  rescheduleTarget.value = null
+  void load()
+}
+
 async function confirmCancel(): Promise<void> {
   if (!cancelTarget.value || busyId.value !== null) return
   busyId.value = cancelTarget.value.id
@@ -182,6 +189,15 @@ onMounted(() => {
       {{ actionError }}
     </p>
 
+    <ReschedulePanel
+      v-if="rescheduleTarget"
+      :key="rescheduleTarget.id"
+      :appointment="rescheduleTarget"
+      :doctors="doctors.data.value ?? []"
+      @done="afterReschedule"
+      @close="rescheduleTarget = null"
+    />
+
     <SkeletonBlock v-if="appointments.loading.value" :lines="6" />
 
     <ErrorState
@@ -236,6 +252,15 @@ onMounted(() => {
             @click="changeStatus(value as Appointment, 'no-show')"
           >
             Tidak hadir
+          </BaseButton>
+          <BaseButton
+            v-if="(value as Appointment).status === 'BOOKED'"
+            variant="ghost"
+            size="sm"
+            :disabled="busyId !== null"
+            @click="rescheduleTarget = value as Appointment"
+          >
+            Jadwal ulang
           </BaseButton>
           <BaseButton
             v-if="(value as Appointment).status === 'BOOKED'"

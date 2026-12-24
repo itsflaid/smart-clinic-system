@@ -23,6 +23,11 @@ class AppointmentPolicy
         return $this->view($user, $appointment);
     }
 
+    public function reschedule(User $user, Appointment $appointment): bool
+    {
+        return $user->role === UserRole::Receptionist;
+    }
+
     public function complete(User $user, Appointment $appointment): bool
     {
         return $user->role === UserRole::Receptionist;

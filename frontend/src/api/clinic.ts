@@ -80,6 +80,9 @@ export const clinicApi = {
       cancel_reason: cancelReason,
     }),
 
+  reschedule: (id: number, payload: Pick<BookingPayload, 'doctor_id' | 'slot_start'>) =>
+    api.patch<ApiSuccess<Appointment>>(`/appointments/${id}/reschedule`, payload),
+
   complete: (id: number) =>
     api.patch<ApiSuccess<Appointment>>(`/appointments/${id}/complete`),
 

@@ -211,6 +211,7 @@ Request → Route → Middleware (auth:sanctum, role, throttle)
 | GET | `/appointments` | auth | Pasien: miliknya; resepsionis: semua + filter (`date` atau `from`+`to`, `doctor_id`, `patient_id`, `status`) |
 | GET | `/appointments/{id}` | policy | Detail |
 | PATCH | `/appointments/{id}/cancel` | policy | Batal (atomik) |
+| PATCH | `/appointments/{id}/reschedule` | receptionist | Pindah dokter/slot (`doctor_id`, `slot_start`), hanya `BOOKED`, atomik; error sama dengan booking |
 | PATCH | `/appointments/{id}/complete` | receptionist | Selesai (atomik) |
 | PATCH | `/appointments/{id}/no-show` | receptionist | No-show (atomik) |
 | PUT | `/appointments/{id}/medical-record` | receptionist | Upsert, hanya `COMPLETED` |

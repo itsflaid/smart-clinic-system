@@ -189,3 +189,6 @@ _(kosong)_
 
 - [x] **T-117** feat(medical-record): cetak resume kunjungan
   - Status: **selesai**. Halaman cetak memakai dialog cetak browser.
+
+- [x] **T-118** feat(appointment): jadwal ulang janji oleh resepsionis
+  - Status: **selesai**. Satu UPDATE bersyarat, bentrok dijaga unique index yang sama dengan booking.

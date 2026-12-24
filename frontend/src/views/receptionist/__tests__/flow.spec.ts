@@ -291,6 +291,32 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it('menjadwal ulang janji ke slot yang dipilih', async () => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment()]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'slots').mockResolvedValue(
+      response({
+        doctor_id: 3,
+        date: '2026-12-02',
+        slots: [{ start: '2026-12-02T01:00:00Z', end: '2026-12-02T01:30:00Z', is_available: true }],
+      }),
+    )
+    const reschedule = vi.spyOn(clinicApi, 'reschedule').mockResolvedValue(response(appointment()))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    await wrapper.findAll('button').find((item) => item.text() === 'Jadwal ulang')!.trigger('click')
+    await flushPromises()
+    await wrapper.findAll('[role="radio"]')[0]!.trigger('click')
+    await wrapper.findAll('button').find((item) => item.text() === 'Simpan jadwal baru')!.trigger('click')
+    await flushPromises()
+
+    expect(reschedule).toHaveBeenCalledWith(9, { doctor_id: 3, slot_start: '2026-12-02T01:00:00Z' })
+    expect(wrapper.text()).not.toContain('Simpan jadwal baru')
+    wrapper.unmount()
+  })
+
   it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
     let resolveComplete!: (value: never) => void
     const pending = new Promise<never>((resolve) => {

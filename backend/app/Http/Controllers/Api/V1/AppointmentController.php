@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CancelAppointmentRequest;
 use App\Http\Requests\ListAppointmentsRequest;
+use App\Http\Requests\RescheduleAppointmentRequest;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Resources\AppointmentResource;
 use App\Models\Appointment;
@@ -64,6 +65,19 @@ class AppointmentController extends Controller
             $request->user(),
             $appointment,
             $request->validated('cancel_reason'),
+        ));
+    }
+
+    public function reschedule(
+        RescheduleAppointmentRequest $request,
+        Appointment $appointment,
+        BookingService $booking,
+    ): AppointmentResource {
+        return new AppointmentResource($booking->reschedule(
+            $request->user(),
+            $appointment,
+            (int) $request->validated('doctor_id'),
+            CarbonImmutable::parse((string) $request->validated('slot_start')),
         ));
     }
 
