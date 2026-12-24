@@ -250,6 +250,29 @@ describe('alur resepsionis', () => {
     },
   )
 
+  it('mencari janji lewat nama, no. RM, atau kode JT', async () => {
+    const other = {
+      ...appointment(),
+      id: 12,
+      patient: { id: 8, full_name: 'Siti Aminah', medical_record_no: 'RM-000008' },
+    }
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(), other]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([]))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    for (const keyword of ['siti', 'RM-000008', 'jt-000012']) {
+      await setByLabel(wrapper, 'Cari janji', keyword)
+      expect(wrapper.find('tbody').text()).toContain('Siti Aminah')
+      expect(wrapper.find('tbody').text()).not.toContain('Budi Santoso')
+    }
+
+    await setByLabel(wrapper, 'Cari janji', 'tidak ada')
+    expect(wrapper.text()).toContain('Tidak ada janji yang cocok')
+    wrapper.unmount()
+  })
+
   it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
     let resolveComplete!: (value: never) => void
     const pending = new Promise<never>((resolve) => {

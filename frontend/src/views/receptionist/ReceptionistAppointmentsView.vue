@@ -25,6 +25,7 @@ const doctors = useApiState<Doctor[]>()
 const patients = useApiState<Patient[]>()
 
 const filters = reactive({ date: '', doctor_id: '', status: '', patient_id: '' })
+const search = ref('')
 const busyId = ref<number | null>(null)
 const actionError = ref<string | null>(null)
 const cancelTarget = ref<Appointment | null>(null)
@@ -38,8 +39,20 @@ const columns: DataTableColumn[] = [
   { key: 'actions', label: 'Aksi' },
 ]
 
+/** Menyaring daftar yang sudah dimuat: nama, no. RM, atau kode janji. */
+const matches = computed(() => {
+  const keyword = search.value.trim().toLowerCase()
+  const items = appointments.data.value ?? []
+  if (!keyword) return items
+  return items.filter((item) =>
+    [item.patient?.full_name, item.patient?.medical_record_no, appointmentCode(item.id)].some(
+      (text) => text?.toLowerCase().includes(keyword),
+    ),
+  )
+})
+
 const rows = computed<Record<string, unknown>[]>(() =>
-  (appointments.data.value ?? []).map((item) => ({
+  matches.value.map((item) => ({
     id: item.id,
     code: appointmentCode(item.id),
     time: item,
@@ -74,6 +87,7 @@ function resetFilters(): void {
   filters.doctor_id = ''
   filters.status = ''
   filters.patient_id = ''
+  search.value = ''
 }
 
 async function changeStatus(
@@ -161,6 +175,8 @@ onMounted(() => {
         Hapus filter
       </BaseButton>
     </div>
+
+    <BaseInput v-model="search" label="Cari janji" placeholder="Nama, no. RM, atau kode JT" />
 
     <p v-if="actionError" class="text-sm font-semibold text-danger" role="alert">
       {{ actionError }}

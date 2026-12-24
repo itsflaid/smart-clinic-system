@@ -171,3 +171,6 @@ _(kosong)_
 
 - [x] **T-111** feat(appointment): tampilkan kode janji JT di daftar, kartu, dashboard, dan riwayat
   - Status: **selesai**. Kode diturunkan dari id, tanpa migrasi.
+
+- [x] **T-112** feat(appointment): cari janji berdasarkan nama, no. RM, atau kode JT
+  - Status: **selesai**. Pencarian di klien atas daftar yang sudah difilter.
