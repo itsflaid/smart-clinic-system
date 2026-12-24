@@ -180,3 +180,6 @@ _(kosong)_
 
 - [x] **T-114** feat(medical-record): tandai janji selesai yang rekam medisnya belum diisi
   - Status: **selesai**. Respons GET janji untuk resepsionis menambah has_medical_record; ARCHITECTURE.md §6 diperbarui.
+
+- [x] **T-115** feat(medical-record): isi otomatis keluhan dari alasan booking
+  - Status: **selesai**. Hanya saat rekam medis belum ada.

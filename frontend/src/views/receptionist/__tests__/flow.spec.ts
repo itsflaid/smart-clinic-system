@@ -400,6 +400,19 @@ describe('alur resepsionis', () => {
     expect(toast.items[0]?.message).toBe('Rekam medis disimpan')
     wrapper.unmount()
   })
+  it('mengisi keluhan dari alasan booking saat rekam medis belum ada', async () => {
+    vi.spyOn(clinicApi, 'appointment').mockResolvedValue(
+      response({ ...appointment('COMPLETED'), reason: 'Pusing sejak kemarin' }),
+    )
+    vi.spyOn(clinicApi, 'medicalRecord').mockRejectedValue(new Error('belum ada'))
+    const { wrapper } = await mountView(ReceptionistMedicalRecordView, '/receptionist/appointments/9/medical-record')
+    await flushPromises()
+
+    const inputs = wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value)
+    expect(inputs).toContain('Pusing sejak kemarin')
+    wrapper.unmount()
+  })
+
   it('tombol Riwayat membuka panel berisi janji dan rekam medis pasien', async () => {
     vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
     const appointments = vi

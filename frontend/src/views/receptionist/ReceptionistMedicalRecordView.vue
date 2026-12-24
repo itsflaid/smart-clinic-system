@@ -50,6 +50,8 @@ function load(): Promise<unknown> {
         (await clinicApi.medicalRecord(appointmentId.value)).data.data,
       )
       if (existing) fill(existing)
+      // Keluhan saat booking jadi isian awal; tetap bisa diubah sebelum disimpan.
+      else form.complaint = result.reason ?? ''
     }
     return result
   })
