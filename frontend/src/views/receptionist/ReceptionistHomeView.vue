@@ -14,7 +14,7 @@ import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, Doctor } from '@/types/domain'
 import { buildDoctorCards, dayLabel, sourceLabel, summarizeDashboard } from '@/utils/dashboard'
-import { formatTime, todayAtClinic } from '@/utils/format'
+import { appointmentCode, formatTime, todayAtClinic } from '@/utils/format'
 
 /** Daftar "perlu ditindak" dan "mendatang" dibatasi agar dashboard tetap ringkas. */
 const LIST_LIMIT = 5
@@ -183,7 +183,9 @@ onUnmounted(() => {
                   {{ summary.next.patient.medical_record_no }}
                 </span>
               </p>
-              <p class="text-sm text-mute">{{ doctorLabel(summary.next) }}</p>
+              <p class="text-sm text-mute">
+                {{ doctorLabel(summary.next) }} · {{ appointmentCode(summary.next.id) }}
+              </p>
             </div>
             <StatusBadge :status="summary.next.status" />
           </div>
@@ -207,7 +209,7 @@ onUnmounted(() => {
                   <span class="text-sm font-normal text-mute">· {{ dayLabel(item.slot_start, now) }}</span>
                 </p>
                 <p class="truncate text-sm text-mute">
-                  {{ patientName(item) }} · {{ doctorLabel(item) }}
+                  {{ patientName(item) }} · {{ doctorLabel(item) }} · {{ appointmentCode(item.id) }}
                 </p>
               </div>
               <div class="flex gap-1">
@@ -263,7 +265,7 @@ onUnmounted(() => {
                 <p class="truncate text-sm text-mute">
                   {{ patientName(item) }}
                   <span v-if="sourceLabel(item)" class="text-xs">· {{ sourceLabel(item) }}</span>
-                  · {{ doctorLabel(item) }}
+                  · {{ doctorLabel(item) }} · {{ appointmentCode(item.id) }}
                 </p>
               </div>
               <StatusBadge :status="item.status" />
@@ -305,7 +307,7 @@ onUnmounted(() => {
                   <div class="min-w-0">
                     <p class="font-bold tabular-nums text-ink">{{ formatTime(item.slot_start) }} WITA</p>
                     <p class="truncate text-sm text-mute">
-                      {{ patientName(item) }}
+                      {{ patientName(item) }} · {{ appointmentCode(item.id) }}
                       <span v-if="sourceLabel(item)" class="text-xs">· {{ sourceLabel(item) }}</span>
                     </p>
                   </div>

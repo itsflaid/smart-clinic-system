@@ -16,7 +16,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, MedicalRecord, Patient } from '@/types/domain'
-import { formatDateLong, formatTime } from '@/utils/format'
+import { appointmentCode, formatDateLong, formatTime } from '@/utils/format'
 
 interface PatientHistory {
   appointments: Appointment[]
@@ -213,6 +213,7 @@ onMounted(load)
             <StatusBadge :status="item.appointment.status" />
           </div>
           <p class="text-sm text-mute">
+            {{ appointmentCode(item.appointment.id) }} ·
             {{ item.appointment.doctor?.name ?? `Dokter #${item.appointment.doctor_id}` }}
             <span v-if="item.appointment.reason">· Keluhan: {{ item.appointment.reason }}</span>
           </p>

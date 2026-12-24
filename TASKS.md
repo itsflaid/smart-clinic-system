@@ -168,3 +168,6 @@ _(kosong)_
 
 - [x] **T-110** fix(appointment): tombol Batalkan hanya untuk janji berstatus Dipesan
   - Status: **selesai**. Sebelumnya tombol tampil di semua status padahal server menolaknya. Tes per status akhir ditambahkan.
+
+- [x] **T-111** feat(appointment): tampilkan kode janji JT di daftar, kartu, dashboard, dan riwayat
+  - Status: **selesai**. Kode diturunkan dari id, tanpa migrasi.

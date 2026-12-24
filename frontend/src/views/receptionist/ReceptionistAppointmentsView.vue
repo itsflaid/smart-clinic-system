@@ -16,7 +16,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, AppointmentStatus, Doctor, Patient } from '@/types/domain'
-import { dateAtClinic, formatDateShort, formatTime } from '@/utils/format'
+import { appointmentCode, dateAtClinic, formatDateShort, formatTime } from '@/utils/format'
 
 const router = useRouter()
 const toast = useToastStore()
@@ -30,6 +30,7 @@ const actionError = ref<string | null>(null)
 const cancelTarget = ref<Appointment | null>(null)
 
 const columns: DataTableColumn[] = [
+  { key: 'code', label: 'Kode' },
   { key: 'time', label: 'Waktu' },
   { key: 'patient', label: 'Pasien' },
   { key: 'doctor', label: 'Dokter' },
@@ -40,6 +41,7 @@ const columns: DataTableColumn[] = [
 const rows = computed<Record<string, unknown>[]>(() =>
   (appointments.data.value ?? []).map((item) => ({
     id: item.id,
+    code: appointmentCode(item.id),
     time: item,
     patient: item,
     doctor: item,
@@ -173,6 +175,9 @@ onMounted(() => {
     />
 
     <DataTable v-else-if="rows.length" :columns="columns" :rows="rows" caption="Daftar janji temu">
+      <template #cell-code="{ value }">
+        <span class="whitespace-nowrap font-semibold tabular-nums">{{ value }}</span>
+      </template>
       <template #cell-time="{ value }">
         <p class="font-bold tabular-nums">
           {{ formatDateShort(dateAtClinic((value as Appointment).slot_start)) }}
@@ -180,7 +185,8 @@ onMounted(() => {
         <p class="text-xs text-mute">{{ formatTime((value as Appointment).slot_start) }} WITA</p>
       </template>
       <template #cell-patient="{ value }">
-        {{ (value as Appointment).patient?.full_name ?? `Pasien #${(value as Appointment).patient_id}` }}
+        <p>{{ (value as Appointment).patient?.full_name ?? `Pasien #${(value as Appointment).patient_id}` }}</p>
+        <p class="text-xs text-mute">{{ (value as Appointment).patient?.medical_record_no }}</p>
       </template>
       <template #cell-doctor="{ value }">
         {{ (value as Appointment).doctor?.name ?? `Dokter #${(value as Appointment).doctor_id}` }}

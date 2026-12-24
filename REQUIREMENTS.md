@@ -61,6 +61,8 @@ Konteks: UAS Vibe Coding, kerja individu, Tema 1. Paradigma 70/30: AI mengerjaka
 - **FR-43** Transisi status harus atomik; transisi dari status yang sudah berubah → `409 INVALID_STATE_TRANSITION`.
 - **FR-44** Daftar appointment: pasien melihat miliknya; resepsionis melihat semua dengan filter tanggal, dokter, status, pasien.
 
+- **FR-45** Tiap janji punya kode tampilan `JT-000000` yang diturunkan dari id (tanpa kolom baru) untuk membedakan janji antar pasien maupun riwayat satu pasien.
+
 ### Pasien & rekam medis
 - **FR-50** Resepsionis CRUD data pasien dan mencari (nama, no. RM, telepon). Pasien melihat/mengubah profil sendiri.
 - **FR-51** Rekam medis dasar (keluhan, diagnosis, tindakan, catatan) per appointment, 1:1, hanya untuk appointment `COMPLETED`, ditulis resepsionis.

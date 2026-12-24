@@ -14,7 +14,7 @@ import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, MedicalRecord } from '@/types/domain'
-import { formatDateLong, formatTime } from '@/utils/format'
+import { appointmentCode, formatDateLong, formatTime } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -83,7 +83,8 @@ onMounted(load)
         <h1 class="text-2xl font-extrabold tracking-tight text-ink">Rekam medis</h1>
         <p v-if="appointment.data.value" class="mt-1 text-sm text-mute">
           {{ formatDateLong(appointment.data.value.slot_start) }} ·
-          {{ formatTime(appointment.data.value.slot_start) }} WITA
+          {{ formatTime(appointment.data.value.slot_start) }} WITA ·
+          {{ appointmentCode(appointment.data.value.id) }}
         </p>
       </div>
       <BaseButton variant="secondary" @click="router.push({ name: 'receptionist-appointments' })">

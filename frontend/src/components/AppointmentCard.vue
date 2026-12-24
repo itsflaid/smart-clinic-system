@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatDateLong, formatTime } from '@/utils/format'
+import { appointmentCode, formatDateLong, formatTime } from '@/utils/format'
 import StatusBadge from './ui/StatusBadge.vue'
 import type { Appointment } from '@/types/domain'
 
@@ -20,6 +20,7 @@ defineProps<{ appointment: Appointment }>()
 
     <p class="mt-1 text-sm font-semibold text-ink">
       {{ formatDateLong(appointment.slot_start) }}
+      <span class="font-normal tabular-nums text-mute">· {{ appointmentCode(appointment.id) }}</span>
     </p>
     <p class="mt-1 text-sm text-mute">
       {{ appointment.doctor?.name ?? `Dokter #${appointment.doctor_id}` }}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  appointmentCode,
   dateAtClinic,
   nextClinicDays,
   pastPatientCancelWindow,
@@ -9,6 +10,11 @@ import {
 } from '../format'
 
 describe('format helpers', () => {
+  it('membentuk kode janji enam digit dari id', () => {
+    expect(appointmentCode(9)).toBe('JT-000009')
+    expect(appointmentCode(1234567)).toBe('JT-1234567')
+  })
+
   it('membuat tujuh hari berturut-turut dalam zona klinik', () => {
     const now = new Date('2026-12-01T00:00:00Z')
     const days = nextClinicDays(7, now)
