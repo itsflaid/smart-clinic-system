@@ -163,3 +163,8 @@ _(kosong)_
   - Status: **selesai**. `composer.json` → `^8.4.1`; `composer update --lock` hanya mengubah `content-hash` dan `platform`; README, AGENTS, dan ARCHITECTURE diperbarui, termasuk alasan Pest 4.
 - [x] **T-106** Sinkronisasi dokumen.
   - Status: **selesai**. Rujukan `PRD.md` di root diperbaiki (termasuk path relatif di dalamnya), pohon repo `ARCHITECTURE.md` §3 disesuaikan, rate limit login diseragamkan (5/menit per email+IP, 30/menit per IP), rujukan `Final_Project_pptx.pdf` yang tidak ada dihapus.
+
+### Fase 11 — Laporan, detail, dan jadwal ulang
+
+- [x] **T-110** fix(appointment): tombol Batalkan hanya untuk janji berstatus Dipesan
+  - Status: **selesai**. Sebelumnya tombol tampil di semua status padahal server menolaknya. Tes per status akhir ditambahkan.

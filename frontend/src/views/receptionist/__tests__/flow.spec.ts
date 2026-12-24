@@ -236,6 +236,20 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it.each(['COMPLETED', 'CANCELLED', 'NO_SHOW'] as const)(
+    'tidak menawarkan pembatalan untuk janji %s',
+    async (status) => {
+      vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(status)]))
+      vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+      vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+      const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+      await flushPromises()
+
+      expect(wrapper.findAll('button').some((button) => button.text() === 'Batalkan')).toBe(false)
+      wrapper.unmount()
+    },
+  )
+
   it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
     let resolveComplete!: (value: never) => void
     const pending = new Promise<never>((resolve) => {

@@ -210,6 +210,7 @@ onMounted(() => {
             Tidak hadir
           </BaseButton>
           <BaseButton
+            v-if="(value as Appointment).status === 'BOOKED'"
             variant="ghost"
             size="sm"
             :disabled="busyId !== null"
