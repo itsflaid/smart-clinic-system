@@ -284,6 +284,15 @@ onMounted(load)
               </div>
             </template>
             <p v-else class="text-mute sm:col-span-2">Rekam medis belum diisi.</p>
+            <div v-if="item.record" class="sm:col-span-2">
+              <BaseButton
+                variant="secondary"
+                size="sm"
+                @click="router.push({ name: 'receptionist-resume', params: { appointmentId: item.appointment.id } })"
+              >
+                Cetak resume
+              </BaseButton>
+            </div>
           </dl>
         </li>
       </ul>

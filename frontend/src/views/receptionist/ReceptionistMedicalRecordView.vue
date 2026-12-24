@@ -24,6 +24,7 @@ const appointmentId = computed(() => Number(route.params.appointmentId))
 const appointment = useApiState<Appointment>()
 const record = useApiState<MedicalRecord>()
 const saving = ref(false)
+const savedOnce = ref(false)
 const fieldErrors = ref<Record<string, string[]>>({})
 
 const form = reactive<MedicalRecordPayload>({
@@ -65,6 +66,7 @@ async function save(): Promise<void> {
   try {
     const saved = (await clinicApi.saveMedicalRecord(appointmentId.value, { ...form })).data.data
     fill(saved)
+    savedOnce.value = true
     toast.success('Rekam medis disimpan')
   } catch (cause) {
     const error = cause as ApiError
@@ -120,7 +122,16 @@ onMounted(load)
         <BaseTextarea v-model="form.notes" label="Catatan" class="sm:col-span-2" :error="fieldErrors.notes" />
       </div>
 
-      <BaseButton type="submit" class="mt-6" :loading="saving">Simpan rekam medis</BaseButton>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <BaseButton type="submit" :loading="saving">Simpan rekam medis</BaseButton>
+        <BaseButton
+          v-if="record.data.value || savedOnce"
+          variant="secondary"
+          @click="router.push({ name: 'receptionist-resume', params: { appointmentId } })"
+        >
+          Cetak resume
+        </BaseButton>
+      </div>
     </form>
   </section>
 </template>

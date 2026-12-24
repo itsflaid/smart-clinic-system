@@ -65,6 +65,8 @@ Konteks: UAS Vibe Coding, kerja individu, Tema 1. Paradigma 70/30: AI mengerjaka
 
 - **FR-46** Resepsionis melihat laporan harian, mingguan (Senin-Minggu), dan bulanan: total per status dan dokter, sumber booking, pasien baru, dan daftar janji; bisa diunduh CSV atau dicetak. Diagnosis tidak ikut.
 
+- **FR-47** Resepsionis mencetak resume satu kunjungan (identitas pasien, dokter, dan isi rekam medis) untuk diserahkan ke pasien.
+
 ### Pasien & rekam medis
 - **FR-50** Resepsionis CRUD data pasien dan mencari (nama, no. RM, telepon). Pasien melihat/mengubah profil sendiri.
 - **FR-51** Rekam medis dasar (keluhan, diagnosis, tindakan, catatan) per appointment, 1:1, hanya untuk appointment `COMPLETED`, ditulis resepsionis.

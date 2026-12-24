@@ -13,6 +13,7 @@ import ReceptionistHomeView from '../ReceptionistHomeView.vue'
 import ReceptionistMedicalRecordView from '../ReceptionistMedicalRecordView.vue'
 import ReceptionistNewAppointmentView from '../ReceptionistNewAppointmentView.vue'
 import ReceptionistPatientsView from '../ReceptionistPatientsView.vue'
+import ReceptionistResumeView from '../ReceptionistResumeView.vue'
 
 function response<T>(data: T): never {
   return {
@@ -80,6 +81,7 @@ function makeRouter(): Router {
       { path: '/receptionist/appointments', name: 'receptionist-appointments', component: ReceptionistAppointmentsView },
       { path: '/receptionist/appointments/new', name: 'receptionist-new-appointment', component: ReceptionistNewAppointmentView },
       { path: '/receptionist/appointments/:appointmentId/medical-record', name: 'receptionist-medical-record', component: ReceptionistMedicalRecordView },
+      { path: '/receptionist/appointments/:appointmentId/resume', name: 'receptionist-resume', component: ReceptionistResumeView },
       { path: '/receptionist/patients', name: 'receptionist-patients', component: ReceptionistPatientsView },
       { path: '/receptionist/doctors', name: 'receptionist-doctors', component: ReceptionistDoctorsView },
     ],
@@ -410,6 +412,24 @@ describe('alur resepsionis', () => {
 
     const inputs = wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value)
     expect(inputs).toContain('Pusing sejak kemarin')
+    wrapper.unmount()
+  })
+
+  it('menampilkan resume kunjungan siap cetak', async () => {
+    vi.spyOn(clinicApi, 'appointment').mockResolvedValue(response(appointment('COMPLETED')))
+    vi.spyOn(clinicApi, 'medicalRecord').mockResolvedValue(response(medicalRecord))
+    vi.spyOn(clinicApi, 'patient').mockResolvedValue(response(patient))
+    const print = vi.fn<() => void>()
+    vi.stubGlobal('print', print)
+    const { wrapper } = await mountView(ReceptionistResumeView, '/receptionist/appointments/9/resume')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Budi Santoso')
+    expect(wrapper.text()).toContain('JT-000009')
+    expect(wrapper.text()).toContain('ISPA')
+    await wrapper.findAll('button').find((button) => button.text() === 'Cetak / PDF')!.trigger('click')
+    expect(print).toHaveBeenCalled()
+    vi.unstubAllGlobals()
     wrapper.unmount()
   })
 

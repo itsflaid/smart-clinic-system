@@ -186,3 +186,6 @@ _(kosong)_
 
 - [x] **T-116** feat(report): laporan harian, mingguan, dan bulanan dengan unduh CSV dan cetak
   - Status: **selesai**. Filter from/to di API, created_at pasien untuk resepsionis, tanpa dependency baru.
+
+- [x] **T-117** feat(medical-record): cetak resume kunjungan
+  - Status: **selesai**. Halaman cetak memakai dialog cetak browser.
