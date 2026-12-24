@@ -12,6 +12,9 @@ import type {
 
 export interface AppointmentFilters {
   date?: string
+  /** Rentang tanggal klinik inklusif, dipakai laporan; hanya resepsionis. */
+  from?: string
+  to?: string
   doctor_id?: number
   patient_id?: number
   status?: AppointmentStatus

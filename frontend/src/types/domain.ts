@@ -28,6 +28,8 @@ export interface Patient {
   gender: Gender
   phone: string
   address?: string | null
+  /** Hanya dikirim untuk resepsionis. */
+  created_at?: string
 }
 
 export interface Slot {

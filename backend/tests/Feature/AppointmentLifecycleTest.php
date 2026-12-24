@@ -282,3 +282,13 @@ it('menandai apakah janji sudah punya rekam medis', function () {
 
     $this->getJson("/api/v1/appointments/{$appointment->id}")->assertJsonPath('data.has_medical_record', true);
 });
+
+it('memfilter rentang tanggal klinik secara inklusif untuk laporan', function () {
+    lifecycleAppointment(); // 7 Des 2026 08:00 WITA
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+
+    $this->getJson('/api/v1/appointments?from=2026-12-07&to=2026-12-07')->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/appointments?from=2026-12-01&to=2026-12-06')->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/appointments?from=2026-12-08&to=2026-12-01')->assertUnprocessable();
+    $this->getJson('/api/v1/appointments?from=2026-12-01')->assertUnprocessable();
+});

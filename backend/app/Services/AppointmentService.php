@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 class AppointmentService
 {
     /**
-     * @param  array{date?: string|null, doctor_id?: int|null, status?: string|null, patient_id?: int|null}  $filters
+     * @param  array{date?: string|null, from?: string|null, to?: string|null, doctor_id?: int|null, status?: string|null, patient_id?: int|null}  $filters
      * @return Collection<int, Appointment>
      */
     public function list(User $actor, array $filters = []): Collection
@@ -40,14 +40,15 @@ class AppointmentService
         }
 
         if (! empty($filters['date'])) {
-            $start = CarbonImmutable::createFromFormat(
-                'Y-m-d',
-                (string) $filters['date'],
-                (string) config('clinic.timezone'),
-            )->startOfDay()->utc();
+            $start = $this->clinicDayStart((string) $filters['date']);
 
             $query->where('slot_start', '>=', $start)
                 ->where('slot_start', '<', $start->addDay());
+        }
+
+        if (! empty($filters['from']) && ! empty($filters['to'])) {
+            $query->where('slot_start', '>=', $this->clinicDayStart((string) $filters['from']))
+                ->where('slot_start', '<', $this->clinicDayStart((string) $filters['to'])->addDay());
         }
 
         if (! empty($filters['doctor_id'])) {
@@ -63,6 +64,14 @@ class AppointmentService
         }
 
         return $query->get();
+    }
+
+    /** Awal hari menurut zona klinik, dalam UTC seperti yang tersimpan. */
+    private function clinicDayStart(string $date): CarbonImmutable
+    {
+        return CarbonImmutable::createFromFormat('Y-m-d', $date, (string) config('clinic.timezone'))
+            ->startOfDay()
+            ->utc();
     }
 
     public function find(User $actor, int $id): Appointment

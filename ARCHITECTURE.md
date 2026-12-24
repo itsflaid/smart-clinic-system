@@ -208,7 +208,7 @@ Request → Route → Middleware (auth:sanctum, role, throttle)
 | GET/PUT | `/patients/me` | patient | Profil sendiri (**didefinisikan sebelum** `/patients/{patient}`) |
 | GET/PUT | `/patients/{patient}` | receptionist | Detail/ubah |
 | POST | `/appointments` | patient, receptionist | **Booking (30%)** |
-| GET | `/appointments` | auth | Pasien: miliknya; resepsionis: semua + filter |
+| GET | `/appointments` | auth | Pasien: miliknya; resepsionis: semua + filter (`date` atau `from`+`to`, `doctor_id`, `patient_id`, `status`) |
 | GET | `/appointments/{id}` | policy | Detail |
 | PATCH | `/appointments/{id}/cancel` | policy | Batal (atomik) |
 | PATCH | `/appointments/{id}/complete` | receptionist | Selesai (atomik) |

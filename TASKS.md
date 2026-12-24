@@ -183,3 +183,6 @@ _(kosong)_
 
 - [x] **T-115** feat(medical-record): isi otomatis keluhan dari alasan booking
   - Status: **selesai**. Hanya saat rekam medis belum ada.
+
+- [x] **T-116** feat(report): laporan harian, mingguan, dan bulanan dengan unduh CSV dan cetak
+  - Status: **selesai**. Filter from/to di API, created_at pasien untuk resepsionis, tanpa dependency baru.

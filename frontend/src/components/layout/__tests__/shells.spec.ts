@@ -42,6 +42,11 @@ function makeRouter(): Router {
         name: 'receptionist-doctors',
         component: { template: '<div />' },
       },
+      {
+        path: '/receptionist/reports',
+        name: 'receptionist-reports',
+        component: { template: '<div />' },
+      },
     ],
   })
 }
