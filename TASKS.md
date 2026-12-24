@@ -174,3 +174,6 @@ _(kosong)_
 
 - [x] **T-112** feat(appointment): cari janji berdasarkan nama, no. RM, atau kode JT
   - Status: **selesai**. Pencarian di klien atas daftar yang sudah difilter.
+
+- [x] **T-113** feat(patient): rincian per kunjungan di riwayat pasien
+  - Status: **selesai**. Data sudah diambil bersama riwayat, tidak ada request tambahan.

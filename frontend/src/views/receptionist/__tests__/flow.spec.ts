@@ -406,6 +406,29 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it('tombol Detail membuka rincian lengkap satu kunjungan', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment('COMPLETED')]))
+    vi.spyOn(clinicApi, 'patientHistory').mockResolvedValue(response([medicalRecord]))
+    const { wrapper } = await mountView(ReceptionistPatientsView, '/receptionist/patients')
+    await flushPromises()
+
+    const press = async (label: string) => {
+      await wrapper.findAll('button').find((item) => item.text() === label)!.trigger('click')
+      await flushPromises()
+    }
+    await press('Riwayat')
+    expect(wrapper.text()).not.toContain('Kontrol 3 hari')
+
+    await press('Detail')
+    expect(wrapper.text()).toContain('Kontrol 3 hari')
+    expect(wrapper.text()).toContain('JT-000009')
+
+    await press('Tutup detail')
+    expect(wrapper.text()).not.toContain('Kontrol 3 hari')
+    wrapper.unmount()
+  })
+
   it('riwayat pasien yang baru punya janji (belum ada rekam medis) tidak kosong', async () => {
     vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
     vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment('BOOKED')]))

@@ -28,6 +28,7 @@ const toast = useToastStore()
 const patients = useApiState<Patient[]>()
 const history = useApiState<PatientHistory>()
 const historyPanel = ref<HTMLElement | null>(null)
+const detailId = ref<number | null>(null)
 
 const search = ref('')
 const editing = ref<Patient | null>(null)
@@ -124,6 +125,7 @@ const historyItems = computed(() => {
 
 async function openHistory(patient: Patient): Promise<void> {
   historyPatient.value = patient
+  detailId.value = null
   // Panel dirender di atas tabel dan digulir ke layar, supaya klik tidak terasa "tidak terjadi apa-apa".
   await nextTick()
   historyPanel.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
@@ -222,13 +224,67 @@ onMounted(load)
             <p class="text-sm text-mute">Tindakan: {{ item.record.treatment }}</p>
           </template>
           <BaseButton
-            v-else-if="item.appointment.status === 'COMPLETED'"
+            v-if="!item.record && item.appointment.status === 'COMPLETED'"
             variant="ghost"
             size="sm"
             @click="router.push({ name: 'receptionist-medical-record', params: { appointmentId: item.appointment.id } })"
           >
             Isi rekam medis
           </BaseButton>
+          <BaseButton
+            variant="ghost"
+            size="sm"
+            :aria-expanded="detailId === item.appointment.id"
+            @click="detailId = detailId === item.appointment.id ? null : item.appointment.id"
+          >
+            {{ detailId === item.appointment.id ? 'Tutup detail' : 'Detail' }}
+          </BaseButton>
+
+          <dl
+            v-if="detailId === item.appointment.id"
+            class="mt-2 grid gap-3 rounded-card bg-soft p-4 text-sm sm:grid-cols-2"
+          >
+            <div>
+              <dt class="font-bold text-ink">Kode janji</dt>
+              <dd class="tabular-nums text-mute">{{ appointmentCode(item.appointment.id) }}</dd>
+            </div>
+            <div>
+              <dt class="font-bold text-ink">Dokter</dt>
+              <dd class="text-mute">
+                {{ item.appointment.doctor?.name ?? `Dokter #${item.appointment.doctor_id}` }}
+                <span v-if="item.appointment.doctor?.specialization">
+                  · {{ item.appointment.doctor.specialization }}
+                </span>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-bold text-ink">Keluhan saat booking</dt>
+              <dd class="text-mute">{{ item.appointment.reason || '-' }}</dd>
+            </div>
+            <div v-if="item.appointment.cancel_reason">
+              <dt class="font-bold text-ink">Alasan batal</dt>
+              <dd class="text-mute">{{ item.appointment.cancel_reason }}</dd>
+            </div>
+            <template v-if="item.record">
+              <div>
+                <dt class="font-bold text-ink">Keluhan diperiksa</dt>
+                <dd class="text-mute">{{ item.record.complaint }}</dd>
+              </div>
+              <div>
+                <dt class="font-bold text-ink">Diagnosis</dt>
+                <dd class="text-mute">{{ item.record.diagnosis }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="font-bold text-ink">Tindakan</dt>
+                <dd class="whitespace-pre-line text-mute">{{ item.record.treatment }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="font-bold text-ink">Catatan</dt>
+                <dd class="whitespace-pre-line text-mute">{{ item.record.notes || '-' }}</dd>
+              </div>
+            </template>
+            <p v-else class="text-mute sm:col-span-2">Rekam medis belum diisi.</p>
+          </dl>
         </li>
       </ul>
       <EmptyState
