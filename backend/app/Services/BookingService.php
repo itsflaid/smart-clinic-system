@@ -6,6 +6,7 @@ namespace App\Services;
 
 use App\Enums\AppointmentStatus;
 use App\Enums\UserRole;
+use App\Exceptions\InvalidStateTransitionException;
 use App\Exceptions\PatientOverlapException;
 use App\Exceptions\SlotTakenException;
 use App\Models\Appointment;
@@ -17,6 +18,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Inti 30%: insert langsung, jaminan dari unique index DB, 1062 ditangkap
@@ -46,6 +48,49 @@ class BookingService
         }
 
         return $this->book($patient, Doctor::findOrFail($doctorId), $slotStart, $actor, $reason);
+    }
+
+    /**
+     * Pindah jadwal dengan satu UPDATE bersyarat: unique index yang sama dengan
+     * booking menjaga bentrok, dan slot lama bebas pada perintah yang sama.
+     */
+    public function reschedule(User $actor, Appointment $appointment, int $doctorId, CarbonImmutable $slotStart): Appointment
+    {
+        Gate::forUser($actor)->authorize('reschedule', $appointment);
+
+        $slotStart = $slotStart->utc();
+        $unchanged = $appointment->status === AppointmentStatus::Booked
+            && $appointment->doctor_id === $doctorId
+            && $appointment->slot_start->equalTo($slotStart);
+
+        if (! $unchanged) {
+            $this->slots->assertBookable(Doctor::findOrFail($doctorId), $slotStart);
+
+            try {
+                $affected = Appointment::query()
+                    ->whereKey($appointment->id)
+                    ->where('status', AppointmentStatus::Booked->value)
+                    ->update([
+                        'doctor_id' => $doctorId,
+                        'slot_start' => $slotStart,
+                        'slot_end' => $slotStart->addMinutes((int) config('clinic.slot_minutes')),
+                    ]);
+            } catch (QueryException $e) {
+                if (! DbErrors::isDuplicateKey($e)) {
+                    throw $e;
+                }
+
+                throw DbErrors::violates($e, 'appointments_patient_slot_active_unique')
+                    ? new PatientOverlapException
+                    : new SlotTakenException;
+            }
+
+            if ($affected === 0) {
+                throw new InvalidStateTransitionException;
+            }
+        }
+
+        return $appointment->refresh()->load(['doctor', 'patient', 'bookedBy']);
     }
 
     /**

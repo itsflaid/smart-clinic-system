@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Exceptions\InvalidStateTransitionException;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\MedicalRecord;
 use App\Models\Patient;
 use App\Models\User;
 use App\Services\AppointmentService;
@@ -264,4 +265,87 @@ it('status akhir tidak bisa berubah lagi', function () {
         ->assertJsonPath('code', 'INVALID_STATE_TRANSITION');
 
     expect($appointment->fresh()->status)->toBe(AppointmentStatus::Completed);
+});
+
+it('menandai apakah janji sudah punya rekam medis', function () {
+    $appointment = lifecycleAppointment();
+    $receptionist = User::factory()->receptionist()->create();
+    Sanctum::actingAs($receptionist);
+
+    $this->getJson('/api/v1/appointments')->assertJsonPath('data.0.has_medical_record', false);
+
+    MedicalRecord::factory()->create([
+        'appointment_id' => $appointment->id,
+        'patient_id' => $appointment->patient_id,
+        'recorded_by' => $receptionist->id,
+    ]);
+
+    $this->getJson("/api/v1/appointments/{$appointment->id}")->assertJsonPath('data.has_medical_record', true);
+});
+
+it('memfilter rentang tanggal klinik secara inklusif untuk laporan', function () {
+    lifecycleAppointment(); // 7 Des 2026 08:00 WITA
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+
+    $this->getJson('/api/v1/appointments?from=2026-12-07&to=2026-12-07')->assertJsonCount(1, 'data');
+    $this->getJson('/api/v1/appointments?from=2026-12-01&to=2026-12-06')->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/appointments?from=2026-12-08&to=2026-12-01')->assertUnprocessable();
+    $this->getJson('/api/v1/appointments?from=2026-12-01')->assertUnprocessable();
+});
+
+it('menjadwal ulang dan membebaskan slot lama', function () {
+    $doctor = lifecycleDoctor();
+    $appointment = lifecycleAppointment(doctor: $doctor);
+    $next = lifecycleSlot()->addHour();
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+
+    $this->patchJson("/api/v1/appointments/{$appointment->id}/reschedule", [
+        'doctor_id' => $doctor->id,
+        'slot_start' => $next->toIso8601String(),
+    ])->assertOk()->assertJsonPath('data.id', $appointment->id);
+
+    expect($appointment->refresh()->slot_start->equalTo($next))->toBeTrue();
+    lifecycleAppointment(doctor: $doctor); // slot lama bisa dipakai lagi
+});
+
+it('menolak jadwal ulang ke slot terisi atau bentrok pasien tanpa mengubah janji', function () {
+    $doctor = lifecycleDoctor();
+    $other = lifecycleDoctor();
+    $taken = lifecycleAppointment(doctor: $doctor);
+    $patient = Patient::factory()->create();
+    $moving = lifecycleAppointment($patient, $other);
+    $later = lifecycleSlot()->addHour();
+    Appointment::factory()->create([
+        'doctor_id' => $doctor->id,
+        'patient_id' => $patient->id,
+        'booked_by' => $patient->user_id,
+        'slot_start' => $later,
+        'slot_end' => $later->addMinutes(30),
+        'status' => AppointmentStatus::Booked,
+    ]);
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+    $url = "/api/v1/appointments/{$moving->id}/reschedule";
+
+    $this->patchJson($url, ['doctor_id' => $doctor->id, 'slot_start' => $taken->slot_start->toIso8601String()])
+        ->assertConflict()->assertJsonPath('code', 'SLOT_TAKEN');
+    $this->patchJson($url, ['doctor_id' => $other->id, 'slot_start' => $later->toIso8601String()])
+        ->assertConflict()->assertJsonPath('code', 'PATIENT_OVERLAP');
+
+    expect($moving->refresh()->doctor_id)->toBe($other->id)
+        ->and($moving->slot_start->equalTo(lifecycleSlot()))->toBeTrue();
+});
+
+it('hanya resepsionis yang boleh menjadwal ulang, dan hanya janji yang masih dipesan', function () {
+    $doctor = lifecycleDoctor();
+    $patient = Patient::factory()->create();
+    $appointment = lifecycleAppointment($patient, $doctor);
+    $body = ['doctor_id' => $doctor->id, 'slot_start' => lifecycleSlot()->addHour()->toIso8601String()];
+    $url = "/api/v1/appointments/{$appointment->id}/reschedule";
+
+    Sanctum::actingAs($patient->user);
+    $this->patchJson($url, $body)->assertForbidden();
+
+    $appointment->update(['status' => AppointmentStatus::Completed]);
+    Sanctum::actingAs(User::factory()->receptionist()->create());
+    $this->patchJson($url, $body)->assertConflict()->assertJsonPath('code', 'INVALID_STATE_TRANSITION');
 });

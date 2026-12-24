@@ -81,6 +81,16 @@ const router = createRouter({
           component: () => import('@/views/receptionist/ReceptionistMedicalRecordView.vue'),
         },
         {
+          path: 'appointments/:appointmentId/resume',
+          name: 'receptionist-resume',
+          component: () => import('@/views/receptionist/ReceptionistResumeView.vue'),
+        },
+        {
+          path: 'reports',
+          name: 'receptionist-reports',
+          component: () => import('@/views/receptionist/ReceptionistReportView.vue'),
+        },
+        {
           path: 'patients',
           name: 'receptionist-patients',
           component: () => import('@/views/receptionist/ReceptionistPatientsView.vue'),

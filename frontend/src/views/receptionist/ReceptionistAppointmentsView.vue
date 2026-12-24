@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 
 import { ApiError } from '@/api/client'
 import { clinicApi } from '@/api/clinic'
+import ReschedulePanel from '@/components/ReschedulePanel.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
@@ -16,7 +17,7 @@ import StatusBadge from '@/components/ui/StatusBadge.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, AppointmentStatus, Doctor, Patient } from '@/types/domain'
-import { dateAtClinic, formatDateShort, formatTime } from '@/utils/format'
+import { appointmentCode, dateAtClinic, formatDateShort, formatTime } from '@/utils/format'
 
 const router = useRouter()
 const toast = useToastStore()
@@ -25,11 +26,14 @@ const doctors = useApiState<Doctor[]>()
 const patients = useApiState<Patient[]>()
 
 const filters = reactive({ date: '', doctor_id: '', status: '', patient_id: '' })
+const search = ref('')
 const busyId = ref<number | null>(null)
 const actionError = ref<string | null>(null)
 const cancelTarget = ref<Appointment | null>(null)
+const rescheduleTarget = ref<Appointment | null>(null)
 
 const columns: DataTableColumn[] = [
+  { key: 'code', label: 'Kode' },
   { key: 'time', label: 'Waktu' },
   { key: 'patient', label: 'Pasien' },
   { key: 'doctor', label: 'Dokter' },
@@ -37,9 +41,22 @@ const columns: DataTableColumn[] = [
   { key: 'actions', label: 'Aksi' },
 ]
 
+/** Menyaring daftar yang sudah dimuat: nama, no. RM, atau kode janji. */
+const matches = computed(() => {
+  const keyword = search.value.trim().toLowerCase()
+  const items = appointments.data.value ?? []
+  if (!keyword) return items
+  return items.filter((item) =>
+    [item.patient?.full_name, item.patient?.medical_record_no, appointmentCode(item.id)].some(
+      (text) => text?.toLowerCase().includes(keyword),
+    ),
+  )
+})
+
 const rows = computed<Record<string, unknown>[]>(() =>
-  (appointments.data.value ?? []).map((item) => ({
+  matches.value.map((item) => ({
     id: item.id,
+    code: appointmentCode(item.id),
     time: item,
     patient: item,
     doctor: item,
@@ -72,6 +89,7 @@ function resetFilters(): void {
   filters.doctor_id = ''
   filters.status = ''
   filters.patient_id = ''
+  search.value = ''
 }
 
 async function changeStatus(
@@ -93,6 +111,11 @@ async function changeStatus(
   } finally {
     busyId.value = null
   }
+}
+
+function afterReschedule(): void {
+  rescheduleTarget.value = null
+  void load()
 }
 
 async function confirmCancel(): Promise<void> {
@@ -160,9 +183,20 @@ onMounted(() => {
       </BaseButton>
     </div>
 
+    <BaseInput v-model="search" label="Cari janji" placeholder="Nama, no. RM, atau kode JT" />
+
     <p v-if="actionError" class="text-sm font-semibold text-danger" role="alert">
       {{ actionError }}
     </p>
+
+    <ReschedulePanel
+      v-if="rescheduleTarget"
+      :key="rescheduleTarget.id"
+      :appointment="rescheduleTarget"
+      :doctors="doctors.data.value ?? []"
+      @done="afterReschedule"
+      @close="rescheduleTarget = null"
+    />
 
     <SkeletonBlock v-if="appointments.loading.value" :lines="6" />
 
@@ -173,6 +207,9 @@ onMounted(() => {
     />
 
     <DataTable v-else-if="rows.length" :columns="columns" :rows="rows" caption="Daftar janji temu">
+      <template #cell-code="{ value }">
+        <span class="whitespace-nowrap font-semibold tabular-nums">{{ value }}</span>
+      </template>
       <template #cell-time="{ value }">
         <p class="font-bold tabular-nums">
           {{ formatDateShort(dateAtClinic((value as Appointment).slot_start)) }}
@@ -180,13 +217,20 @@ onMounted(() => {
         <p class="text-xs text-mute">{{ formatTime((value as Appointment).slot_start) }} WITA</p>
       </template>
       <template #cell-patient="{ value }">
-        {{ (value as Appointment).patient?.full_name ?? `Pasien #${(value as Appointment).patient_id}` }}
+        <p>{{ (value as Appointment).patient?.full_name ?? `Pasien #${(value as Appointment).patient_id}` }}</p>
+        <p class="text-xs text-mute">{{ (value as Appointment).patient?.medical_record_no }}</p>
       </template>
       <template #cell-doctor="{ value }">
         {{ (value as Appointment).doctor?.name ?? `Dokter #${(value as Appointment).doctor_id}` }}
       </template>
       <template #cell-status="{ value }">
         <StatusBadge :status="(value as Appointment).status" />
+        <p
+          v-if="(value as Appointment).status === 'COMPLETED' && (value as Appointment).has_medical_record === false"
+          class="mt-1 text-xs font-semibold text-warn"
+        >
+          Rekam medis belum diisi
+        </p>
       </template>
       <template #cell-actions="{ value }">
         <div class="flex flex-wrap justify-end gap-1">
@@ -210,6 +254,16 @@ onMounted(() => {
             Tidak hadir
           </BaseButton>
           <BaseButton
+            v-if="(value as Appointment).status === 'BOOKED'"
+            variant="ghost"
+            size="sm"
+            :disabled="busyId !== null"
+            @click="rescheduleTarget = value as Appointment"
+          >
+            Jadwal ulang
+          </BaseButton>
+          <BaseButton
+            v-if="(value as Appointment).status === 'BOOKED'"
             variant="ghost"
             size="sm"
             :disabled="busyId !== null"

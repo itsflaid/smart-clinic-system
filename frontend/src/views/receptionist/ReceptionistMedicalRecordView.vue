@@ -14,7 +14,7 @@ import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import { useApiState } from '@/composables/useApiState'
 import { useToastStore } from '@/stores/toast'
 import type { Appointment, MedicalRecord } from '@/types/domain'
-import { formatDateLong, formatTime } from '@/utils/format'
+import { appointmentCode, formatDateLong, formatTime } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -24,6 +24,7 @@ const appointmentId = computed(() => Number(route.params.appointmentId))
 const appointment = useApiState<Appointment>()
 const record = useApiState<MedicalRecord>()
 const saving = ref(false)
+const savedOnce = ref(false)
 const fieldErrors = ref<Record<string, string[]>>({})
 
 const form = reactive<MedicalRecordPayload>({
@@ -50,6 +51,8 @@ function load(): Promise<unknown> {
         (await clinicApi.medicalRecord(appointmentId.value)).data.data,
       )
       if (existing) fill(existing)
+      // Keluhan saat booking jadi isian awal; tetap bisa diubah sebelum disimpan.
+      else form.complaint = result.reason ?? ''
     }
     return result
   })
@@ -63,6 +66,7 @@ async function save(): Promise<void> {
   try {
     const saved = (await clinicApi.saveMedicalRecord(appointmentId.value, { ...form })).data.data
     fill(saved)
+    savedOnce.value = true
     toast.success('Rekam medis disimpan')
   } catch (cause) {
     const error = cause as ApiError
@@ -83,7 +87,8 @@ onMounted(load)
         <h1 class="text-2xl font-extrabold tracking-tight text-ink">Rekam medis</h1>
         <p v-if="appointment.data.value" class="mt-1 text-sm text-mute">
           {{ formatDateLong(appointment.data.value.slot_start) }} ·
-          {{ formatTime(appointment.data.value.slot_start) }} WITA
+          {{ formatTime(appointment.data.value.slot_start) }} WITA ·
+          {{ appointmentCode(appointment.data.value.id) }}
         </p>
       </div>
       <BaseButton variant="secondary" @click="router.push({ name: 'receptionist-appointments' })">
@@ -117,7 +122,16 @@ onMounted(load)
         <BaseTextarea v-model="form.notes" label="Catatan" class="sm:col-span-2" :error="fieldErrors.notes" />
       </div>
 
-      <BaseButton type="submit" class="mt-6" :loading="saving">Simpan rekam medis</BaseButton>
+      <div class="mt-6 flex flex-wrap gap-2">
+        <BaseButton type="submit" :loading="saving">Simpan rekam medis</BaseButton>
+        <BaseButton
+          v-if="record.data.value || savedOnce"
+          variant="secondary"
+          @click="router.push({ name: 'receptionist-resume', params: { appointmentId } })"
+        >
+          Cetak resume
+        </BaseButton>
+      </div>
     </form>
   </section>
 </template>

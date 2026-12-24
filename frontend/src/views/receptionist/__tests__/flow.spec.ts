@@ -13,6 +13,7 @@ import ReceptionistHomeView from '../ReceptionistHomeView.vue'
 import ReceptionistMedicalRecordView from '../ReceptionistMedicalRecordView.vue'
 import ReceptionistNewAppointmentView from '../ReceptionistNewAppointmentView.vue'
 import ReceptionistPatientsView from '../ReceptionistPatientsView.vue'
+import ReceptionistResumeView from '../ReceptionistResumeView.vue'
 
 function response<T>(data: T): never {
   return {
@@ -80,6 +81,7 @@ function makeRouter(): Router {
       { path: '/receptionist/appointments', name: 'receptionist-appointments', component: ReceptionistAppointmentsView },
       { path: '/receptionist/appointments/new', name: 'receptionist-new-appointment', component: ReceptionistNewAppointmentView },
       { path: '/receptionist/appointments/:appointmentId/medical-record', name: 'receptionist-medical-record', component: ReceptionistMedicalRecordView },
+      { path: '/receptionist/appointments/:appointmentId/resume', name: 'receptionist-resume', component: ReceptionistResumeView },
       { path: '/receptionist/patients', name: 'receptionist-patients', component: ReceptionistPatientsView },
       { path: '/receptionist/doctors', name: 'receptionist-doctors', component: ReceptionistDoctorsView },
     ],
@@ -236,6 +238,85 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it.each(['COMPLETED', 'CANCELLED', 'NO_SHOW'] as const)(
+    'tidak menawarkan pembatalan untuk janji %s',
+    async (status) => {
+      vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(status)]))
+      vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+      vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+      const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+      await flushPromises()
+
+      expect(wrapper.findAll('button').some((button) => button.text() === 'Batalkan')).toBe(false)
+      wrapper.unmount()
+    },
+  )
+
+  it('mencari janji lewat nama, no. RM, atau kode JT', async () => {
+    const other = {
+      ...appointment(),
+      id: 12,
+      patient: { id: 8, full_name: 'Siti Aminah', medical_record_no: 'RM-000008' },
+    }
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment(), other]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([]))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    for (const keyword of ['siti', 'RM-000008', 'jt-000012']) {
+      await setByLabel(wrapper, 'Cari janji', keyword)
+      expect(wrapper.find('tbody').text()).toContain('Siti Aminah')
+      expect(wrapper.find('tbody').text()).not.toContain('Budi Santoso')
+    }
+
+    await setByLabel(wrapper, 'Cari janji', 'tidak ada')
+    expect(wrapper.text()).toContain('Tidak ada janji yang cocok')
+    wrapper.unmount()
+  })
+
+  it.each([
+    [false, true],
+    [true, false],
+  ])('penanda rekam medis (has_medical_record=%s)', async (hasRecord, marked) => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(
+      response([{ ...appointment('COMPLETED'), has_medical_record: hasRecord }]),
+    )
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    expect(wrapper.text().includes('Rekam medis belum diisi')).toBe(marked)
+    wrapper.unmount()
+  })
+
+  it('menjadwal ulang janji ke slot yang dipilih', async () => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment()]))
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'slots').mockResolvedValue(
+      response({
+        doctor_id: 3,
+        date: '2026-12-02',
+        slots: [{ start: '2026-12-02T01:00:00Z', end: '2026-12-02T01:30:00Z', is_available: true }],
+      }),
+    )
+    const reschedule = vi.spyOn(clinicApi, 'reschedule').mockResolvedValue(response(appointment()))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    await wrapper.findAll('button').find((item) => item.text() === 'Jadwal ulang')!.trigger('click')
+    await flushPromises()
+    await wrapper.findAll('[role="radio"]')[0]!.trigger('click')
+    await wrapper.findAll('button').find((item) => item.text() === 'Simpan jadwal baru')!.trigger('click')
+    await flushPromises()
+
+    expect(reschedule).toHaveBeenCalledWith(9, { doctor_id: 3, slot_start: '2026-12-02T01:00:00Z' })
+    expect(wrapper.text()).not.toContain('Simpan jadwal baru')
+    wrapper.unmount()
+  })
+
   it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
     let resolveComplete!: (value: never) => void
     const pending = new Promise<never>((resolve) => {
@@ -347,6 +428,37 @@ describe('alur resepsionis', () => {
     expect(toast.items[0]?.message).toBe('Rekam medis disimpan')
     wrapper.unmount()
   })
+  it('mengisi keluhan dari alasan booking saat rekam medis belum ada', async () => {
+    vi.spyOn(clinicApi, 'appointment').mockResolvedValue(
+      response({ ...appointment('COMPLETED'), reason: 'Pusing sejak kemarin' }),
+    )
+    vi.spyOn(clinicApi, 'medicalRecord').mockRejectedValue(new Error('belum ada'))
+    const { wrapper } = await mountView(ReceptionistMedicalRecordView, '/receptionist/appointments/9/medical-record')
+    await flushPromises()
+
+    const inputs = wrapper.findAll('input').map((input) => (input.element as HTMLInputElement).value)
+    expect(inputs).toContain('Pusing sejak kemarin')
+    wrapper.unmount()
+  })
+
+  it('menampilkan resume kunjungan siap cetak', async () => {
+    vi.spyOn(clinicApi, 'appointment').mockResolvedValue(response(appointment('COMPLETED')))
+    vi.spyOn(clinicApi, 'medicalRecord').mockResolvedValue(response(medicalRecord))
+    vi.spyOn(clinicApi, 'patient').mockResolvedValue(response(patient))
+    const print = vi.fn<() => void>()
+    vi.stubGlobal('print', print)
+    const { wrapper } = await mountView(ReceptionistResumeView, '/receptionist/appointments/9/resume')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Budi Santoso')
+    expect(wrapper.text()).toContain('JT-000009')
+    expect(wrapper.text()).toContain('ISPA')
+    await wrapper.findAll('button').find((button) => button.text() === 'Cetak / PDF')!.trigger('click')
+    expect(print).toHaveBeenCalled()
+    vi.unstubAllGlobals()
+    wrapper.unmount()
+  })
+
   it('tombol Riwayat membuka panel berisi janji dan rekam medis pasien', async () => {
     vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
     const appointments = vi
@@ -366,6 +478,29 @@ describe('alur resepsionis', () => {
     expect(wrapper.text()).toContain('dr. Alya Pratama')
     expect(wrapper.text()).toContain('Selesai')
     expect(wrapper.text()).toContain('ISPA')
+    wrapper.unmount()
+  })
+
+  it('tombol Detail membuka rincian lengkap satu kunjungan', async () => {
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(response([appointment('COMPLETED')]))
+    vi.spyOn(clinicApi, 'patientHistory').mockResolvedValue(response([medicalRecord]))
+    const { wrapper } = await mountView(ReceptionistPatientsView, '/receptionist/patients')
+    await flushPromises()
+
+    const press = async (label: string) => {
+      await wrapper.findAll('button').find((item) => item.text() === label)!.trigger('click')
+      await flushPromises()
+    }
+    await press('Riwayat')
+    expect(wrapper.text()).not.toContain('Kontrol 3 hari')
+
+    await press('Detail')
+    expect(wrapper.text()).toContain('Kontrol 3 hari')
+    expect(wrapper.text()).toContain('JT-000009')
+
+    await press('Tutup detail')
+    expect(wrapper.text()).not.toContain('Kontrol 3 hari')
     wrapper.unmount()
   })
 

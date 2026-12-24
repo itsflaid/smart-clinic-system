@@ -58,6 +58,8 @@ Route::prefix('v1')->group(function (): void {
             Route::put('doctors/{doctor}/schedules', [DoctorController::class, 'updateSchedules'])
                 ->name('api.v1.doctors.schedules.update');
 
+            Route::patch('appointments/{appointment}/reschedule', [AppointmentController::class, 'reschedule'])
+                ->name('api.v1.appointments.reschedule');
             Route::patch('appointments/{appointment}/complete', [AppointmentController::class, 'complete'])
                 ->name('api.v1.appointments.complete');
             Route::patch('appointments/{appointment}/no-show', [AppointmentController::class, 'noShow'])

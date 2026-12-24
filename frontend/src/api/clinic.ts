@@ -12,6 +12,9 @@ import type {
 
 export interface AppointmentFilters {
   date?: string
+  /** Rentang tanggal klinik inklusif, dipakai laporan; hanya resepsionis. */
+  from?: string
+  to?: string
   doctor_id?: number
   patient_id?: number
   status?: AppointmentStatus
@@ -76,6 +79,9 @@ export const clinicApi = {
     api.patch<ApiSuccess<Appointment>>(`/appointments/${id}/cancel`, {
       cancel_reason: cancelReason,
     }),
+
+  reschedule: (id: number, payload: Pick<BookingPayload, 'doctor_id' | 'slot_start'>) =>
+    api.patch<ApiSuccess<Appointment>>(`/appointments/${id}/reschedule`, payload),
 
   complete: (id: number) =>
     api.patch<ApiSuccess<Appointment>>(`/appointments/${id}/complete`),

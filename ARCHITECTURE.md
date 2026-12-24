@@ -208,9 +208,10 @@ Request → Route → Middleware (auth:sanctum, role, throttle)
 | GET/PUT | `/patients/me` | patient | Profil sendiri (**didefinisikan sebelum** `/patients/{patient}`) |
 | GET/PUT | `/patients/{patient}` | receptionist | Detail/ubah |
 | POST | `/appointments` | patient, receptionist | **Booking (30%)** |
-| GET | `/appointments` | auth | Pasien: miliknya; resepsionis: semua + filter |
+| GET | `/appointments` | auth | Pasien: miliknya; resepsionis: semua + filter (`date` atau `from`+`to`, `doctor_id`, `patient_id`, `status`) |
 | GET | `/appointments/{id}` | policy | Detail |
 | PATCH | `/appointments/{id}/cancel` | policy | Batal (atomik) |
+| PATCH | `/appointments/{id}/reschedule` | receptionist | Pindah dokter/slot (`doctor_id`, `slot_start`), hanya `BOOKED`, atomik; error sama dengan booking |
 | PATCH | `/appointments/{id}/complete` | receptionist | Selesai (atomik) |
 | PATCH | `/appointments/{id}/no-show` | receptionist | No-show (atomik) |
 | PUT | `/appointments/{id}/medical-record` | receptionist | Upsert, hanya `COMPLETED` |
@@ -225,7 +226,8 @@ Bentuk respons appointment (GET `/appointments`, GET `/appointments/{id}`):
 { "data": { "id": 1, "doctor_id": 1, "patient_id": 2, "booked_by": 3,
   "booked_by_role": "patient", // "patient" | "receptionist", hanya di GET
   "slot_start": "2026-12-07T00:00:00+00:00", "slot_end": "2026-12-07T00:30:00+00:00",
-  "status": "BOOKED", "reason": null, "cancelled_at": null, "cancelled_by": null, "cancel_reason": null,
+  "status": "BOOKED", "reason": null, "has_medical_record": false, // hanya di GET, hanya untuk resepsionis
+  "cancelled_at": null, "cancelled_by": null, "cancel_reason": null,
   "doctor": { "id": 1, "name": "...", "specialization": "..." },
   "patient": { "id": 2, "full_name": "...", "medical_record_no": "RM-000002" } } }
 ```

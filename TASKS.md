@@ -163,3 +163,32 @@ _(kosong)_
   - Status: **selesai**. `composer.json` → `^8.4.1`; `composer update --lock` hanya mengubah `content-hash` dan `platform`; README, AGENTS, dan ARCHITECTURE diperbarui, termasuk alasan Pest 4.
 - [x] **T-106** Sinkronisasi dokumen.
   - Status: **selesai**. Rujukan `PRD.md` di root diperbaiki (termasuk path relatif di dalamnya), pohon repo `ARCHITECTURE.md` §3 disesuaikan, rate limit login diseragamkan (5/menit per email+IP, 30/menit per IP), rujukan `Final_Project_pptx.pdf` yang tidak ada dihapus.
+
+### Fase 11 — Laporan, detail, dan jadwal ulang
+
+- [x] **T-110** fix(appointment): tombol Batalkan hanya untuk janji berstatus Dipesan
+  - Status: **selesai**. Sebelumnya tombol tampil di semua status padahal server menolaknya. Tes per status akhir ditambahkan.
+
+- [x] **T-111** feat(appointment): tampilkan kode janji JT di daftar, kartu, dashboard, dan riwayat
+  - Status: **selesai**. Kode diturunkan dari id, tanpa migrasi.
+
+- [x] **T-112** feat(appointment): cari janji berdasarkan nama, no. RM, atau kode JT
+  - Status: **selesai**. Pencarian di klien atas daftar yang sudah difilter.
+
+- [x] **T-113** feat(patient): rincian per kunjungan di riwayat pasien
+  - Status: **selesai**. Data sudah diambil bersama riwayat, tidak ada request tambahan.
+
+- [x] **T-114** feat(medical-record): tandai janji selesai yang rekam medisnya belum diisi
+  - Status: **selesai**. Respons GET janji untuk resepsionis menambah has_medical_record; ARCHITECTURE.md §6 diperbarui.
+
+- [x] **T-115** feat(medical-record): isi otomatis keluhan dari alasan booking
+  - Status: **selesai**. Hanya saat rekam medis belum ada.
+
+- [x] **T-116** feat(report): laporan harian, mingguan, dan bulanan dengan unduh CSV dan cetak
+  - Status: **selesai**. Filter from/to di API, created_at pasien untuk resepsionis, tanpa dependency baru.
+
+- [x] **T-117** feat(medical-record): cetak resume kunjungan
+  - Status: **selesai**. Halaman cetak memakai dialog cetak browser.
+
+- [x] **T-118** feat(appointment): jadwal ulang janji oleh resepsionis
+  - Status: **selesai**. Satu UPDATE bersyarat, bentrok dijaga unique index yang sama dengan booking.

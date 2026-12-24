@@ -28,6 +28,8 @@ export interface Patient {
   gender: Gender
   phone: string
   address?: string | null
+  /** Hanya dikirim untuk resepsionis. */
+  created_at?: string
 }
 
 export interface Slot {
@@ -53,6 +55,8 @@ export interface Appointment {
   slot_end: string
   status: AppointmentStatus
   reason?: string | null
+  /** Hanya pada GET daftar/detail janji. */
+  has_medical_record?: boolean
   cancelled_at?: string | null
   cancelled_by?: number | null
   cancel_reason?: string | null

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import {
   CalendarDays,
   CalendarPlus,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ const links = [
   { name: 'receptionist-new-appointment', label: 'Buat janji', icon: CalendarPlus },
   { name: 'receptionist-patients', label: 'Pasien', icon: Users },
   { name: 'receptionist-doctors', label: 'Dokter', icon: Stethoscope },
+  { name: 'receptionist-reports', label: 'Laporan', icon: FileText },
 ]
 
 watch(() => route.fullPath, () => {
@@ -44,7 +46,7 @@ async function logout(): Promise<void> {
 
 <template>
   <div class="min-h-screen bg-canvas" data-density="compact">
-    <aside class="fixed inset-y-0 left-0 hidden w-60 border-r border-line-strong bg-surface p-4 lg:block">
+    <aside class="fixed inset-y-0 left-0 hidden w-60 border-r border-line-strong bg-surface p-4 lg:block print:hidden">
       <RouterLink :to="{ name: 'receptionist-home' }" class="text-lg font-extrabold text-primary">
         Smart Clinic
       </RouterLink>
@@ -72,8 +74,8 @@ async function logout(): Promise<void> {
       </div>
     </aside>
 
-    <div class="lg:pl-60">
-      <header class="flex items-center justify-between border-b border-line bg-surface p-4 lg:hidden">
+    <div class="lg:pl-60 print:pl-0">
+      <header class="flex items-center justify-between border-b border-line bg-surface p-4 lg:hidden print:hidden">
         <RouterLink :to="{ name: 'receptionist-home' }" class="text-lg font-extrabold text-primary">
           Smart Clinic
         </RouterLink>

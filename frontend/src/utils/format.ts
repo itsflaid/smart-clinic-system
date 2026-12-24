@@ -71,6 +71,11 @@ export function isoDayAtClinic(now = new Date()): number {
   return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(label) || 7
 }
 
+/** Kode janji yang dibaca manusia, diturunkan dari id seperti nomor RM. */
+export function appointmentCode(id: number): string {
+  return `JT-${String(id).padStart(6, '0')}`
+}
+
 export function formatTime(iso: string): string {
   return new Intl.DateTimeFormat('id-ID', {
     hour: '2-digit',

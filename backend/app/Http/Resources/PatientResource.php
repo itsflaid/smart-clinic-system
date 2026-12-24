@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\UserRole;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -24,6 +25,10 @@ class PatientResource extends JsonResource
             'gender' => $this->gender,
             'phone' => $this->phone,
             'address' => $this->address,
+            'created_at' => $this->when(
+                $request->user()?->role === UserRole::Receptionist,
+                fn (): ?string => $this->created_at?->toIso8601String(),
+            ),
         ];
     }
 }

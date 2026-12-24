@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\UserRole;
 use App\Models\Appointment;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -26,6 +27,11 @@ class AppointmentResource extends JsonResource
             'slot_end' => $this->slot_end?->toIso8601String(),
             'status' => $this->status,
             'reason' => $this->reason,
+            // Penanda kerja resepsionis; respons untuk pasien tidak berubah.
+            'has_medical_record' => $this->when(
+                $request->user()?->role === UserRole::Receptionist && $this->resource->hasAttribute('medical_record_exists'),
+                fn (): bool => (bool) $this->medical_record_exists,
+            ),
             'cancelled_at' => $this->cancelled_at?->toIso8601String(),
             'cancelled_by' => $this->cancelled_by,
             'cancel_reason' => $this->cancel_reason,
