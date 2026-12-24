@@ -273,6 +273,22 @@ describe('alur resepsionis', () => {
     wrapper.unmount()
   })
 
+  it.each([
+    [false, true],
+    [true, false],
+  ])('penanda rekam medis (has_medical_record=%s)', async (hasRecord, marked) => {
+    vi.spyOn(clinicApi, 'appointments').mockResolvedValue(
+      response([{ ...appointment('COMPLETED'), has_medical_record: hasRecord }]),
+    )
+    vi.spyOn(clinicApi, 'doctors').mockResolvedValue(response([doctor]))
+    vi.spyOn(clinicApi, 'patients').mockResolvedValue(response([patient]))
+    const { wrapper } = await mountView(ReceptionistAppointmentsView, '/receptionist/appointments')
+    await flushPromises()
+
+    expect(wrapper.text().includes('Rekam medis belum diisi')).toBe(marked)
+    wrapper.unmount()
+  })
+
   it('menonaktifkan tombol aksi selama permintaan berjalan', async () => {
     let resolveComplete!: (value: never) => void
     const pending = new Promise<never>((resolve) => {

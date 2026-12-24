@@ -6,6 +6,7 @@ use App\Enums\AppointmentStatus;
 use App\Exceptions\InvalidStateTransitionException;
 use App\Models\Appointment;
 use App\Models\Doctor;
+use App\Models\MedicalRecord;
 use App\Models\Patient;
 use App\Models\User;
 use App\Services\AppointmentService;
@@ -264,4 +265,20 @@ it('status akhir tidak bisa berubah lagi', function () {
         ->assertJsonPath('code', 'INVALID_STATE_TRANSITION');
 
     expect($appointment->fresh()->status)->toBe(AppointmentStatus::Completed);
+});
+
+it('menandai apakah janji sudah punya rekam medis', function () {
+    $appointment = lifecycleAppointment();
+    $receptionist = User::factory()->receptionist()->create();
+    Sanctum::actingAs($receptionist);
+
+    $this->getJson('/api/v1/appointments')->assertJsonPath('data.0.has_medical_record', false);
+
+    MedicalRecord::factory()->create([
+        'appointment_id' => $appointment->id,
+        'patient_id' => $appointment->patient_id,
+        'recorded_by' => $receptionist->id,
+    ]);
+
+    $this->getJson("/api/v1/appointments/{$appointment->id}")->assertJsonPath('data.has_medical_record', true);
 });

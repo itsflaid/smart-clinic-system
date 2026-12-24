@@ -30,6 +30,7 @@ class AppointmentService
     {
         $query = Appointment::query()
             ->with(['doctor', 'patient', 'bookedBy'])
+            ->withExists('medicalRecord')
             ->orderBy('slot_start')
             ->orderBy('id');
 
@@ -66,7 +67,9 @@ class AppointmentService
 
     public function find(User $actor, int $id): Appointment
     {
-        $appointment = Appointment::with(['doctor', 'patient', 'bookedBy'])->findOrFail($id);
+        $appointment = Appointment::with(['doctor', 'patient', 'bookedBy'])
+            ->withExists('medicalRecord')
+            ->findOrFail($id);
         Gate::forUser($actor)->authorize('view', $appointment);
 
         return $appointment;

@@ -53,6 +53,8 @@ export interface Appointment {
   slot_end: string
   status: AppointmentStatus
   reason?: string | null
+  /** Hanya pada GET daftar/detail janji. */
+  has_medical_record?: boolean
   cancelled_at?: string | null
   cancelled_by?: number | null
   cancel_reason?: string | null

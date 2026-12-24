@@ -209,6 +209,12 @@ onMounted(() => {
       </template>
       <template #cell-status="{ value }">
         <StatusBadge :status="(value as Appointment).status" />
+        <p
+          v-if="(value as Appointment).status === 'COMPLETED' && (value as Appointment).has_medical_record === false"
+          class="mt-1 text-xs font-semibold text-warn"
+        >
+          Rekam medis belum diisi
+        </p>
       </template>
       <template #cell-actions="{ value }">
         <div class="flex flex-wrap justify-end gap-1">

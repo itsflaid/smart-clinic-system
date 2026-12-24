@@ -177,3 +177,6 @@ _(kosong)_
 
 - [x] **T-113** feat(patient): rincian per kunjungan di riwayat pasien
   - Status: **selesai**. Data sudah diambil bersama riwayat, tidak ada request tambahan.
+
+- [x] **T-114** feat(medical-record): tandai janji selesai yang rekam medisnya belum diisi
+  - Status: **selesai**. Respons GET janji untuk resepsionis menambah has_medical_record; ARCHITECTURE.md §6 diperbarui.
